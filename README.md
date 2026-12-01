@@ -6,6 +6,12 @@ A Python-first maintenance analytics platform that converts fictional property o
 
 The Pages demo uses a validated, Python-generated dataset and Pandas reference metrics. The browser supports instant multi-dimensional filtering and recomputes selected-record summaries with the same metric definitions. GitHub Pages does not host FastAPI or PostgreSQL. The local dashboard retrieves the identical schema from the Python API. If the Pages deployment has not been enabled yet, enable GitHub Actions as the Pages source in repository Settings → Pages and run the deployment workflow.
 
+## Active demo dataset · v3.1
+
+The reproducible demo is anchored to December 1, 2026. It models seasonal category demand, uneven property workloads, a recent open backlog, skewed repair times, varied costs, fictional residents, assigned/in-progress/on-hold requests, access coordination and upcoming appointments. It is a simulation, not live operational data. The v3.1 browser storage namespace starts a fresh demo without overwriting the earlier saved namespace.
+
+Technician profiles can be created, edited and deleted through the team directory and Python API. Profiles with work-order references cannot be deleted; availability can be changed instead. Names are immutable assignment keys in this demo. Production systems should use stable technician IDs, soft deletion, authentication and relational constraints.
+
 ## Maintenance workspace
 
 - Fictional resident directory and units, technician assignments, permission to enter (PTE), appointment requirements and access notes.

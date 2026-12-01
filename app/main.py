@@ -9,7 +9,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from app.db import make_engine, initialize, read_orders
 from app.analytics import summarize
 from app.dashboard import dashboard_payload
-from app.operations import MaintenanceEdit, save, remove
+from app.operations import MaintenanceEdit, save, remove, TechnicianEdit, change_technician, technician_profiles
 
 STATIC = Path(__file__).parent / 'static'
 
@@ -38,6 +38,27 @@ def create_app(engine=None):
     @api.get('/api/dashboard')
     def dashboard_data():
         return dashboard_payload(read_orders(engine), engine)
+
+    @api.get('/api/technicians')
+    def list_technicians():
+        return technician_profiles(engine)
+
+    @api.post('/api/technicians', status_code=201)
+    def add_technician(edit: TechnicianEdit):
+        try: return {'name': change_technician(engine, edit)}
+        except ValueError as exc: raise HTTPException(422, str(exc)) from exc
+
+    @api.put('/api/technicians/{name}')
+    def edit_technician(name: str, edit: TechnicianEdit):
+        try: return {'name': change_technician(engine, edit, name)}
+        except KeyError: raise HTTPException(404, 'Unknown technician')
+        except ValueError as exc: raise HTTPException(422, str(exc)) from exc
+
+    @api.delete('/api/technicians/{name}')
+    def delete_technician(name: str):
+        try: return {'name': change_technician(engine, old_name=name)}
+        except KeyError: raise HTTPException(404, 'Unknown technician')
+        except ValueError as exc: raise HTTPException(409, str(exc)) from exc
 
     @api.post('/api/work-orders', status_code=201)
     def create_order(edit: MaintenanceEdit):

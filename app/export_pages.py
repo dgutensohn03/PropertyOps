@@ -15,7 +15,7 @@ def export(destination: Path = Path('_site')):
     html = (static / 'index.html').read_text(encoding='utf-8')
     html = html.replace('/static/', './').replace('data-mode="api"', 'data-mode="static"')
     (destination / 'index.html').write_text(html, encoding='utf-8')
-    for asset in ('style.css', 'dashboard.js', 'operations.js'):
+    for asset in ('style.css', 'dashboard.js', 'operations.js', 'team.js'):
         copyfile(static / asset, destination / asset)
     (destination / 'case-study').mkdir(exist_ok=True)
     copyfile(static / 'case-study.html', destination / 'case-study' / 'index.html')

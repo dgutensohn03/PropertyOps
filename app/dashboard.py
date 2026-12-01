@@ -1,6 +1,6 @@
 """Prepare a browser-safe analytics snapshot from validated UTC records."""
 from app.analytics import summarize
-from app.operations import enrich, TECHNICIANS
+from app.operations import enrich, technician_profiles
 
 def dashboard_payload(rows: list[dict], engine=None) -> dict:
     rows, residents, events = enrich(rows, engine)
@@ -19,7 +19,9 @@ def dashboard_payload(rows: list[dict], engine=None) -> dict:
         'properties': sorted({row['property_id'] for row in enriched}),
         'records': enriched,
         'residents': residents,
-        'technicians': TECHNICIANS,
+        'technicians': ['Unassigned', *[p['name'] for p in technician_profiles(engine)]],
+        'technician_profiles': technician_profiles(engine),
+        'demo_as_of': '2026-12-01T18:00:00Z',
         'history': events,
         'reference_summary': summarize(rows),
     }
