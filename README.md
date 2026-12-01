@@ -2,9 +2,17 @@
 
 A Python-first maintenance analytics platform that converts fictional property operations records into validated datasets, REST APIs and an interactive dashboard. Independent portfolio project, not affiliated with any property management vendor.
 
-**[View interactive demo](https://dgutensohn03.github.io/PropertyOps/)** · **[Technical case study and Python study guide](docs/CASE_STUDY.md)** · [CI workflow](https://github.com/dgutensohn03/PropertyOps/actions)
+**[View interactive demo](https://dgutensohn03.github.io/PropertyOps/)** · **[Standalone case study](https://dgutensohn03.github.io/PropertyOps/case-study/)** · **[Python study guide](docs/CASE_STUDY.md)** · [CI workflow](https://github.com/dgutensohn03/PropertyOps/actions)
 
 The Pages demo uses a validated, Python-generated dataset and Pandas reference metrics. The browser supports instant multi-dimensional filtering and recomputes selected-record summaries with the same metric definitions. GitHub Pages does not host FastAPI or PostgreSQL. The local dashboard retrieves the identical schema from the Python API. If the Pages deployment has not been enabled yet, enable GitHub Actions as the Pages source in repository Settings → Pages and run the deployment workflow.
+
+## Maintenance workspace
+
+- Fictional resident directory and units, technician assignments, permission to enter (PTE), appointment requirements and access notes.
+- Create, edit and delete work orders; save workflow status, costs, repair notes and scheduling details.
+- Maintenance board, technician workload, appointment list, activity history, executive summary and guided tour.
+- Pages changes persist in local storage only; the local FastAPI application persists changes and history in SQL transactions. Use fictional information only. Do not expose the unauthenticated API to public networks.
+- The separate case study explains design and engineering. Forecasting is limited to a descriptive historical mean; production cloud hosting, import UI and advanced scheduling are not implemented.
 
 ## Product experience
 
@@ -63,6 +71,9 @@ flowchart TD
 | Method and path | Purpose |
 | --- | --- |
 | GET /api/health | Database connectivity |
+| POST /api/work-orders | Create validated maintenance record |
+| PUT /api/work-orders/{id} | Update record and history |
+| DELETE /api/work-orders/{id} | Delete record and retain activity event |
 | GET /api/dashboard | Versioned enriched records and Python reference summary |
 | GET /api/properties | Unique property identifiers |
 | GET /api/summary | KPIs and breakdowns; optional property_id |

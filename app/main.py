@@ -1,4 +1,4 @@
-"""Read-only demonstration API and same-origin dashboard."""
+"""Maintenance demonstration API and same-origin dashboard."""
 from contextlib import asynccontextmanager
 from pathlib import Path
 from fastapi import FastAPI, Query, HTTPException
@@ -9,6 +9,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from app.db import make_engine, initialize, read_orders
 from app.analytics import summarize
 from app.dashboard import dashboard_payload
+from app.operations import MaintenanceEdit, save, remove
 
 STATIC = Path(__file__).parent / 'static'
 
@@ -36,7 +37,30 @@ def create_app(engine=None):
 
     @api.get('/api/dashboard')
     def dashboard_data():
-        return dashboard_payload(read_orders(engine))
+        return dashboard_payload(read_orders(engine), engine)
+
+    @api.post('/api/work-orders', status_code=201)
+    def create_order(edit: MaintenanceEdit):
+        try: rid = save(engine, edit)
+        except ValueError as exc: raise HTTPException(422, str(exc)) from exc
+        return {'id': rid}
+
+    @api.put('/api/work-orders/{rid}')
+    def update_order(rid: str, edit: MaintenanceEdit):
+        try: save(engine, edit, rid)
+        except KeyError: raise HTTPException(404, 'Unknown work order')
+        except ValueError as exc: raise HTTPException(422, str(exc)) from exc
+        return {'id': rid}
+
+    @api.delete('/api/work-orders/{rid}')
+    def delete_order(rid: str):
+        try: remove(engine, rid)
+        except KeyError: raise HTTPException(404, 'Unknown work order')
+        return {'id': rid}
+
+    @api.get('/case-study/', include_in_schema=False)
+    def case_study():
+        return FileResponse(STATIC / 'case-study.html')
 
     @api.get('/api/properties')
     def properties():
