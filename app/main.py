@@ -1,0 +1,51 @@
+"""Read-only demonstration API and same-origin dashboard."""
+from contextlib import asynccontextmanager
+from pathlib import Path
+from fastapi import FastAPI, Query, HTTPException
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
+from app.db import make_engine, initialize, read_orders
+from app.analytics import summarize
+
+STATIC = Path(__file__).parent / 'static'
+
+def create_app(engine=None):
+    engine = engine if engine is not None else make_engine()
+    @asynccontextmanager
+    async def lifespan(application):
+        initialize(engine)
+        yield
+    api = FastAPI(title='PropertyOps Intelligence', version='1.0.0', lifespan=lifespan)
+    api.mount('/static', StaticFiles(directory=STATIC), name='static')
+
+    @api.get('/', include_in_schema=False)
+    def dashboard():
+        return FileResponse(STATIC / 'index.html')
+
+    @api.get('/api/health')
+    def health():
+        try:
+            with engine.connect() as connection:
+                connection.execute(text('SELECT 1'))
+        except SQLAlchemyError:
+            raise HTTPException(503, 'Database unavailable')
+        return {'status':'ok'}
+
+    @api.get('/api/properties')
+    def properties():
+        return sorted({row['property_id'] for row in read_orders(engine)})
+
+    @api.get('/api/summary')
+    def summary(property_id: str | None = Query(default=None, max_length=80)):
+        return summarize(read_orders(engine, property_id))
+
+    @api.get('/api/work-orders')
+    def work_orders(property_id: str | None = Query(default=None, max_length=80),
+                    limit: int = Query(25, ge=1, le=100), offset: int = Query(0, ge=0)):
+        rows = read_orders(engine, property_id)
+        return {'total':len(rows), 'items':rows[offset:offset+limit]}
+    return api
+
+app = create_app()

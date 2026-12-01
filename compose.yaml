@@ -1,0 +1,26 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: demo
+      POSTGRES_PASSWORD: localdemo
+      POSTGRES_DB: propertyops
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U demo -d propertyops"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+  api:
+    build: .
+    environment:
+      DATABASE_URL: postgresql+psycopg://demo:localdemo@db/propertyops
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8000:8000"
+    command: ["sh", "-c", "python -m app.seed && python -m app.etl data/demo.json && exec uvicorn app.main:app --host 0.0.0.0 --port 8000"]
+volumes:
+  pgdata:
