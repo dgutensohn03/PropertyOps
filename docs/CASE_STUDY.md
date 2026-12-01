@@ -217,3 +217,7 @@ Official documentation to explore alongside the code (links for study; not a cla
 - Docker Compose: https://docs.docker.com/compose/
 - GitHub Actions: https://docs.github.com/actions
 - Azure Container Apps: https://learn.microsoft.com/azure/container-apps/
+
+## Dashboard experience upgrade
+
+See [Dashboard design and implementation](DASHBOARD_DESIGN.md) for the updated information architecture, shared Python data contract, interactive filtering and reporting, accessibility decisions and tradeoffs. This supersedes the original basic dashboard description; the core ETL and API remain in place.

@@ -1,0 +1,20 @@
+"""Prepare a browser-safe analytics snapshot from validated UTC records."""
+from app.analytics import summarize
+
+def dashboard_payload(rows: list[dict]) -> dict:
+    enriched = []
+    from datetime import datetime
+    for row in rows:
+        created = datetime.fromisoformat(row['created_at'])
+        closed = datetime.fromisoformat(row['closed_at']) if row['closed_at'] else None
+        enriched.append({
+            **row,
+            'month': created.strftime('%Y-%m'),
+            'resolution_hours': (closed - created).total_seconds() / 3600 if closed else None,
+        })
+    return {
+        'schema_version': 1,
+        'properties': sorted({row['property_id'] for row in enriched}),
+        'records': enriched,
+        'reference_summary': summarize(rows),
+    }

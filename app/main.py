@@ -8,6 +8,7 @@ from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from app.db import make_engine, initialize, read_orders
 from app.analytics import summarize
+from app.dashboard import dashboard_payload
 
 STATIC = Path(__file__).parent / 'static'
 
@@ -32,6 +33,10 @@ def create_app(engine=None):
         except SQLAlchemyError:
             raise HTTPException(503, 'Database unavailable')
         return {'status':'ok'}
+
+    @api.get('/api/dashboard')
+    def dashboard_data():
+        return dashboard_payload(read_orders(engine))
 
     @api.get('/api/properties')
     def properties():
