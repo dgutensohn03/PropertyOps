@@ -23,7 +23,7 @@ def test_static_export(tmp_path):
     assert len(data['records']) == 1284
     assert data['reference_summary']['total'] == 1284
     assert 'data-mode="static"' in (tmp_path / 'index.html').read_text()
-    assert 'href="./style.css"' in (tmp_path / 'index.html').read_text()
+    assert 'href="./style.css?v=' in (tmp_path / 'index.html').read_text()
     assert (tmp_path / 'dashboard.js').exists()
 
 def test_dashboard_api(tmp_path):
@@ -34,3 +34,17 @@ def test_dashboard_api(tmp_path):
     with TestClient(create_app(engine)) as client:
         assert client.get('/api/dashboard').json() == dashboard_payload(rows)
     engine.dispose()
+
+
+def test_polished_shell_assets(tmp_path):
+    from hashlib import sha256
+    export(tmp_path)
+    html = (tmp_path / 'index.html').read_text()
+    for asset in ('style.css', 'dashboard.js', 'operations.js', 'team.js'):
+        digest = sha256((tmp_path / asset).read_bytes()).hexdigest()[:12]
+        assert f'./{asset}?v={digest}' in html
+    assert 'id="i-close"' in html
+    assert 'aria-label="Close details"' in html
+    assert 'href="#i-close"' in html
+    assert 'class="button destructive" id="delete-order"' in html
+    assert (tmp_path / 'case-study' / 'index.html').exists()

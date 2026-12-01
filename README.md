@@ -6,6 +6,10 @@ A Python-first maintenance analytics platform that converts fictional property o
 
 The Pages demo uses a validated, Python-generated dataset and Pandas reference metrics. The browser supports instant multi-dimensional filtering and recomputes selected-record summaries with the same metric definitions. GitHub Pages does not host FastAPI or PostgreSQL. The local dashboard retrieves the identical schema from the Python API. If the Pages deployment has not been enabled yet, enable GitHub Actions as the Pages source in repository Settings → Pages and run the deployment workflow.
 
+## Interface refinement · v3.2
+
+The interface uses a custom architectural line-art wordmark, consistent SVG close controls, clearer destructive actions, anchored dialog action rows, improved responsive spacing and content-hashed CSS/JavaScript links in the Pages export. The v3.1 local data namespace is retained so existing browser edits are preserved.
+
 ## Active demo dataset · v3.1
 
 The reproducible demo is anchored to December 1, 2026. It models seasonal category demand, uneven property workloads, a recent open backlog, skewed repair times, varied costs, fictional residents, assigned/in-progress/on-hold requests, access coordination and upcoming appointments. It is a simulation, not live operational data. The v3.1 browser storage namespace starts a fresh demo without overwriting the earlier saved namespace.

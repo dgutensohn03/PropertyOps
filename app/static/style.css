@@ -10,3 +10,51 @@ html[data-theme=dark]{color-scheme:dark;--bg:#101b27;--surface:#172737;--surface
 .heading-actions{display:flex;gap:8px;flex-wrap:wrap}.edit-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.edit-grid textarea{font:inherit;width:100%;border:1px solid var(--border);border-radius:7px;background:var(--surface);color:var(--text);padding:8px;resize:vertical}.edit-grid .field:has(textarea),.resident-context{grid-column:1/-1}.resident-context,.access-warning{font-size:12px;color:var(--muted);background:var(--surface-2);padding:10px;border-radius:7px}.access-warning{margin-top:12px;color:var(--warn);background:var(--warn-bg)}.edit-error{color:var(--danger);margin-top:8px}.dialog-footer{gap:8px}#detail{width:700px;max-width:calc(100vw - 24px);max-height:90vh}.board{display:grid;grid-template-columns:repeat(5,minmax(185px,1fr));gap:12px;overflow-x:auto}.board-column{padding:12px;background:var(--surface-2);border:1px solid var(--border);border-radius:12px}.board-column h2{margin-bottom:12px}.board-card{display:flex;flex-direction:column;gap:6px;width:100%;text-align:left;padding:12px;margin-bottom:9px;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:8px}.board-card:hover{border-color:var(--accent)}.board-card small,.board-card span{font-size:11px;color:var(--muted)}.board-card .pill{align-self:flex-start}.tech-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:16px 0}#schedule-list .panel{margin-bottom:16px}#reports-list .button,#reset-demo{margin:12px 8px 0 0}.toast{position:fixed;bottom:24px;right:24px;background:var(--nav);color:white;padding:14px 20px;border-radius:10px;z-index:100;box-shadow:0 4px 20px #0003}@media(max-width:520px){.edit-grid{grid-template-columns:1fr}.heading-actions{width:100%}}@media print{.sidebar,.topbar,.footer,.page-heading button,.filters,.filter-summary,.button{display:none!important}.shell{margin:0}body{background:white;color:black}.panel{box-shadow:none;border:0}}
 
 .team-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:15px}.team-card{border:1px solid var(--border);border-radius:12px;padding:18px;background:var(--surface);display:flex;flex-direction:column;gap:14px}.team-head,.team-info{display:flex;align-items:center;gap:11px}.team-avatar{width:43px;height:43px;border-radius:12px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent-strong);font-weight:700}.team-info{justify-content:space-between}.team-numbers{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;background:var(--surface-2);border-radius:8px;padding:12px}.team-numbers strong,.team-numbers span{display:block}.team-numbers strong{font-size:21px;font-weight:800}.team-numbers span{font-size:11px;color:var(--muted)}.tech-dialog .edit-grid{margin-top:18px}
+
+/* v3.2: refinement of the existing visual system, not a new theme. */
+.brand{gap:9px;min-height:48px;margin-inline:4px;letter-spacing:-.6px;font-weight:700}
+.brand-mark{width:44px;height:44px;flex:0 0 44px;border:0;border-radius:0;background:transparent;color:#93ddd2}
+.brand-mark svg{display:block;width:44px;height:44px;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
+.brand-sub{font-weight:600;letter-spacing:2.15px}
+.icon-button{padding:0;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;line-height:1;box-sizing:border-box}
+.icon-button svg{display:block;width:19px;height:19px;flex:none}
+.icon-button.close{width:38px;height:38px;padding:0;line-height:1;font-size:0}
+.icon-button.close svg{width:19px;height:19px;stroke-width:1.85}
+.mobile-menu{display:none}
+.dialog-header{align-items:center;gap:16px;margin:0 0 18px;padding-bottom:15px;border-bottom:1px solid var(--border)}
+.dialog-header>div{min-width:0}
+.dialog-header h2{font-size:22px;line-height:1.25;overflow-wrap:anywhere}
+.dialog-header form,.dialog-footer form{display:flex;margin:0;flex-shrink:0;align-items:center}
+dialog{max-height:calc(100dvh - 32px);overflow:auto;overscroll-behavior:contain}
+dialog .dialog-footer{position:sticky;bottom:-24px;z-index:2;background:var(--surface);align-items:center;flex-wrap:wrap;gap:8px;padding:14px 0 2px;margin-top:18px;border-top:1px solid var(--border)}
+dialog .dialog-spacer{flex:1 1 8px}
+.button{line-height:1.25;min-height:38px}
+.button.destructive{background:transparent;color:var(--danger);border-color:var(--border)}
+.button.destructive:hover{background:var(--danger-bg);border-color:var(--danger)}
+.edit-grid{gap:15px 16px}
+.edit-grid .field{min-width:0}
+.edit-grid label{font-size:12px;font-weight:600}
+.edit-grid input,.edit-grid select,.edit-grid textarea{font-size:13px;min-height:40px;line-height:1.4}
+.edit-grid textarea{padding:10px;resize:vertical}
+.edit-error:empty{display:none}
+.tour-progress{height:4px;border-radius:4px;background:var(--border);overflow:hidden;margin-bottom:18px}
+.tour-progress span{display:block;height:100%;background:var(--accent);transition:width .2s}
+.panel-heading{align-items:center;gap:12px}
+.section-heading h2,.panel-heading h2{letter-spacing:-.25px}
+.filters .field{flex:1 1 130px;min-width:0}
+.filters .button{align-self:flex-end}
+.metric-top{min-width:0}
+.metric-value{font-size:clamp(23px,2.2vw,33px);letter-spacing:-1.1px}
+.metric:last-child .metric-value{font-size:clamp(20px,1.9vw,30px)}
+.team-card .heading-actions{margin-top:auto}
+.team-card h3{line-height:1.3}
+.team-numbers{text-align:center}
+.team-card .heading-actions .button{flex:1 1 90px}
+.pill{line-height:1.45;align-items:center;white-space:nowrap}
+td{vertical-align:middle}
+.table-scroll th button{min-height:28px;display:inline-flex;align-items:center;gap:5px}
+.pagination>div{flex-wrap:wrap;justify-content:flex-end}
+.pagination button{min-height:38px}
+@media(max-width:760px){.mobile-menu{display:inline-flex}.sidebar .brand{margin-bottom:22px}.filters .field{flex:1 1 calc(50% - 9px)}.page-heading .heading-actions .button{flex:1 1 130px}.metric-value{font-size:27px}.metric:last-child .metric-value{font-size:29px}.panel-heading{align-items:flex-start}.panel-heading .button{align-self:flex-start}.pagination>div{justify-content:flex-start}dialog{padding:18px;max-width:calc(100vw - 24px)}dialog .dialog-footer{bottom:-18px;padding-bottom:3px}.icon-button.close{width:44px;height:44px}.dialog-header h2{font-size:20px}}
+@media(max-width:520px){.edit-grid{grid-template-columns:1fr}.dialog-footer .dialog-spacer{display:none}.dialog-footer .button,.dialog-footer form{flex:1 1 auto}.dialog-footer form .button{width:100%}.dialog-footer .destructive{order:3;flex-basis:100%}.dialog-footer .primary{flex-grow:2}.metric-value{font-size:24px}.metric-top{gap:4px}}
+@media(prefers-reduced-motion:reduce){.tour-progress span{transition:none}}

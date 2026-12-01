@@ -1,6 +1,7 @@
 """Publish the same dashboard using a Python-produced static data snapshot."""
 import json
 from pathlib import Path
+from hashlib import sha256
 from shutil import copyfile
 from app.seed import generate
 from app.etl import transform
@@ -14,6 +15,10 @@ def export(destination: Path = Path('_site')):
         json.dumps(payload, allow_nan=False, separators=(',', ':')), encoding='utf-8')
     html = (static / 'index.html').read_text(encoding='utf-8')
     html = html.replace('/static/', './').replace('data-mode="api"', 'data-mode="static"')
+    # Content-based cache keys prevent browsers from mixing old CSS/JS with a new HTML release.
+    for asset in ('style.css', 'dashboard.js', 'operations.js', 'team.js'):
+        digest = sha256((static / asset).read_bytes()).hexdigest()[:12]
+        html = html.replace(f'"./{asset}"', f'"./{asset}?v={digest}"')
     (destination / 'index.html').write_text(html, encoding='utf-8')
     for asset in ('style.css', 'dashboard.js', 'operations.js', 'team.js'):
         copyfile(static / asset, destination / asset)
