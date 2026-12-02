@@ -110,3 +110,34 @@ dialog[open]{animation:dialog-enter var(--motion-panel) ease-out}.toast{animatio
 @media(min-width:761px) and (max-width:1250px){.metrics{grid-template-columns:repeat(3,minmax(0,1fr))}.metric{min-height:124px}}
 @media(max-width:760px){.sidebar nav a{min-height:42px}.nav-group summary{min-height:42px}.topbar .icon-button{width:44px;height:44px}.workspace-welcome{padding:16px}.team-numbers{padding:9px}.metric-top{font-size:12px}}
 @media(max-width:380px){.metric{padding:12px}.metric-top .metric-icon{width:26px;height:26px}.metric-value{font-size:22px}.metric:last-child .metric-value{font-size:23px}.health-label{font-size:11px}}
+
+/* 5.2: task-focused page actions, compact filter disclosure and stable table context. */
+.filter-fields{display:flex;flex:1 1 100%;align-items:end;gap:12px;flex-wrap:wrap;min-width:0}
+.filter-toggle{display:none}
+.filter-count{font-size:12px;color:var(--muted);font-weight:500;margin-left:auto}
+#view-overview #portfolio-health{margin:16px 0}
+#view-overview .section-heading{margin-top:12px}
+#view-overview .metrics{margin-bottom:16px}
+.table-scroll table{border-collapse:separate;border-spacing:0}
+#view-work-orders .table-scroll th:first-child,#view-work-orders .table-scroll td:first-child,#view-properties .table-scroll th:first-child,#view-properties .table-scroll td:first-child{position:sticky;left:0;z-index:1;background:var(--surface);box-shadow:1px 0 var(--border)}
+#view-work-orders .table-scroll th:first-child,#view-properties .table-scroll th:first-child{background:var(--surface-2)}
+.empty{line-height:1.65;text-align:center;padding:26px 14px;color:var(--muted)}
+.page-heading .heading-actions:has(>button[hidden]):not(:has(>button:not([hidden]))){display:none}
+@media(max-width:760px){
+  .filters{padding:10px 12px;gap:0}
+  .filter-toggle{display:flex;justify-content:flex-start;width:100%;min-height:42px;border:0;padding:6px 3px;text-align:left;font-size:13px}
+  .filter-toggle svg{transition:transform .15s}
+  .filter-toggle[aria-expanded=true] svg{transform:rotate(90deg)}
+  .filter-toggle[aria-expanded=false]+.filter-fields{display:none}
+  .filter-fields{padding-top:10px;border-top:1px solid var(--border)}
+  .filter-fields .field{flex:1 1 calc(50% - 6px)}
+  .breadcrumb>span:not(.crumb-sep),.breadcrumb>.crumb-sep{display:none}
+  .breadcrumb{gap:8px;min-width:0}
+  .breadcrumb strong{overflow-wrap:anywhere}
+  .page-heading{margin-bottom:16px}
+  #view-overview .workspace-welcome{margin-bottom:12px}
+  #view-overview .metrics{margin-bottom:12px}
+  .metric{min-height:116px}
+}
+@media print{.filter-toggle{display:none!important}.table-scroll table th:first-child,.table-scroll table td:first-child{position:static!important;box-shadow:none!important}}
+@media(prefers-reduced-motion:reduce){.filter-toggle svg{transition:none}}

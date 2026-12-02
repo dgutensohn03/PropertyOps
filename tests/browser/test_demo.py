@@ -89,8 +89,8 @@ def test_mobile_and_report(page,demo_url):
     assert not group.evaluate("(el)=>el.open")
     group.locator("summary").click()
     reports.click()
-    assert page.locator("#menu").get_attribute("aria-expanded")=="false"
     page.locator("#view-reports").wait_for(state="visible")
+    page.locator("#menu[aria-expanded=false]").wait_for(state="visible")
     page.locator("#report-property").select_option(index=1)
     assert "Executive maintenance report" in page.locator("#reports-list").inner_text()
     with page.expect_download() as download:
@@ -105,3 +105,20 @@ def test_separate_case_study(page,demo_url):
     assert "From maintenance requests" in page.locator("h1").inner_text()
     page.get_by_role("link",name="Explore the interactive demo").click()
     page.locator("#app").wait_for(state="visible")
+
+def test_contextual_actions_and_mobile_filters(page,demo_url):
+    page.set_viewport_size({"width":390,"height":844})
+    ready(page,demo_url)
+    assert page.locator("#new-order").is_visible()
+    assert not page.locator("#filter-fields").is_visible()
+    page.locator("#filter-toggle").click()
+    assert page.locator("#filter-fields").is_visible()
+    page.locator("#priority").select_option("urgent")
+    assert page.locator("#filter-count").inner_text()=="1 active"
+    page.locator("#filter-toggle").click()
+    assert not page.locator("#filter-fields").is_visible()
+    page.evaluate("location.hash='inventory'")
+    page.locator("#view-inventory").wait_for(state="visible")
+    assert not page.locator("#new-order").is_visible()
+    assert not page.locator("#export").is_visible()
+    assert page.locator("#new-inventory").is_visible()

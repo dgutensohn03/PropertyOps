@@ -6,6 +6,10 @@ A Python-first, interactive property operations prototype combining maintenance 
 
 [**Launch the free interactive demo**](https://dgutensohn03.github.io/PropertyOps/) · [Engineering case study](https://dgutensohn03.github.io/PropertyOps/case-study/) · [Python study guide](docs/CASE_STUDY.md) · [Automated checks](https://github.com/dgutensohn03/PropertyOps/actions)
 
+## Release 5.2 — product refinement
+
+Context-sensitive page actions, compact mobile filter disclosure, KPI-first overview hierarchy, sticky identifying table columns and a standalone engineering case study. Browser tests verify responsive navigation and the separate documentation experience.
+
 ## Application preview
 
 [![Actual desktop overview captured by Chromium during deployment](https://dgutensohn03.github.io/PropertyOps/previews/desktop-overview.png)](https://dgutensohn03.github.io/PropertyOps/)
