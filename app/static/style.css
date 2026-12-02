@@ -89,3 +89,24 @@ dialog[open]{animation:dialog-enter var(--motion-panel) ease-out}.toast{animatio
 
 /* 4.6 layout and keyboard refinement */
 .health-breakdown,.briefing-grid,.turn-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}.turn-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}.workspace-order>div{min-width:0;overflow-wrap:anywhere}.report-brand svg{overflow:visible}.forecast-col small{white-space:nowrap}.nav-group summary:focus-visible{outline-offset:-2px}.resource-actions .button{min-height:36px}.workspace-search-result:focus-visible{outline-offset:-3px}@media(max-width:420px){.recommendation .button{margin-left:0;width:100%}.health-summary{align-items:flex-start}.topbar .live-label{max-width:110px;white-space:normal}.metric-value{overflow-wrap:anywhere}}
+
+/* 5.1 product finishing: less chrome, stable typography and responsive cards. */
+.sidebar{padding:20px 14px 14px;scrollbar-width:thin;scrollbar-color:#456071 transparent}
+.sidebar .brand{margin-bottom:18px}
+.sidebar .workspace{margin-bottom:12px}
+.sidebar .role-picker{margin-bottom:8px}
+.sidebar nav a{padding:8px 10px;margin:2px 0;font-size:13px}
+.nav-group{margin:2px 0 5px}
+.nav-group summary{padding:9px 10px;min-height:34px}
+.sidebar-bottom{padding-top:16px}
+.demo-note{padding:10px 12px}
+.metric-value{white-space:normal;overflow-wrap:anywhere;line-height:1.14}
+.metric-top{align-items:flex-start}.metric-icon{flex-shrink:0}
+.panel-heading>div,.page-heading>div:first-child{min-width:0}
+.workspace-order .pill,.recommendation .button{max-width:100%}
+.team-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr))}
+.health-label{align-items:flex-start}
+.footer a{font-weight:600}
+@media(min-width:761px) and (max-width:1250px){.metrics{grid-template-columns:repeat(3,minmax(0,1fr))}.metric{min-height:124px}}
+@media(max-width:760px){.sidebar nav a{min-height:42px}.nav-group summary{min-height:42px}.topbar .icon-button{width:44px;height:44px}.workspace-welcome{padding:16px}.team-numbers{padding:9px}.metric-top{font-size:12px}}
+@media(max-width:380px){.metric{padding:12px}.metric-top .metric-icon{width:26px;height:26px}.metric-value{font-size:22px}.metric:last-child .metric-value{font-size:23px}.health-label{font-size:11px}}
