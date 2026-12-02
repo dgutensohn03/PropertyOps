@@ -6,6 +6,24 @@ A Python-first, interactive property operations prototype combining maintenance 
 
 [**Launch the free interactive demo**](https://dgutensohn03.github.io/PropertyOps/) · [Engineering case study](https://dgutensohn03.github.io/PropertyOps/case-study/) · [Python study guide](docs/CASE_STUDY.md) · [Automated checks](https://github.com/dgutensohn03/PropertyOps/actions)
 
+## Contents
+
+[Preview](#application-preview) · [Walkthrough](#explore-in-three-minutes) · [Capabilities](#engineering-highlights) · [Architecture](#one-interface-two-runtime-modes) · [Data model](#data-model) · [API](#api-reference) · [Metrics](#metric-definitions) · [Engineering decisions](#engineering-decisions) · [Setup](#run-locally) · [Testing](#verify-the-application) · [Documentation](#technical-documentation) · [Limitations](#scope-and-limitations)
+
+## Project at a glance
+
+| | |
+| --- | --- |
+| Purpose | Connect maintenance execution and resource planning with explainable operational analytics |
+| Project type | Independent, AI-assisted engineering and learning prototype |
+| Data | 1,284 reproducible fictional work orders; simulated date December 1, 2026 |
+| Frontend | Responsive dependency-free browser interface, local preferences and coordinated filters |
+| Backend | Python, FastAPI, Pydantic, Pandas, SQLAlchemy, SQLite/PostgreSQL |
+| Delivery | GitHub Pages public demo; local Docker Compose API; optional unprovisioned Azure templates |
+| Evidence | [Release workflows](https://github.com/dgutensohn03/PropertyOps/actions) and [actual application screenshots](https://dgutensohn03.github.io/PropertyOps/previews/desktop-overview.png) |
+
+[Back to developer portfolio](https://dgutensohn03.github.io/dg-portfolio/)
+
 ## Release 5.2 — product refinement
 
 Context-sensitive page actions, compact mobile filter disclosure, KPI-first overview hierarchy, sticky identifying table columns and a standalone engineering case study. Browser tests verify responsive navigation and the separate documentation experience.
@@ -64,6 +82,122 @@ flowchart TD
 | Local FastAPI / Docker | Runnable prototype | SQL persistence; local demo auth mode |
 | Optional Entra API mode | Implemented, mock-verifier tested | Single-portfolio role enforcement; API clients only |
 | Azure pilot | Templates compile; not provisioned | Proposed internal Container Apps, private PostgreSQL and Log Analytics |
+
+## Data model
+
+The diagram describes actual persisted tables. Dashed relationships are enforced by application conventions rather than database foreign keys. Resident directory and property identifiers are derived from the fictional dataset; there are no separate resident/property tables.
+
+```mermaid
+erDiagram
+    WORK_ORDERS ||..o| WORK_ORDER_DETAILS : "order_id convention"
+    WORK_ORDERS ||..o{ MAINTENANCE_HISTORY : "order_id convention"
+    MODULE_SNAPSHOTS ||--o{ MODULE_AUDIT : "module FK"
+    WORK_ORDERS {
+        string id PK
+        string property_id
+        string category
+        string priority
+        string status
+        text created_at
+        text closed_at
+        float cost
+    }
+    WORK_ORDER_DETAILS {
+        string order_id PK
+        text payload
+    }
+    MAINTENANCE_HISTORY {
+        string id PK
+        string order_id
+        string timestamp
+        string action
+        text payload
+    }
+    TECHNICIAN_PROFILES {
+        string name PK
+        text payload
+    }
+    MODULE_SNAPSHOTS {
+        string name PK
+        integer revision
+        json payload
+    }
+    MODULE_AUDIT {
+        string id PK
+        string module FK
+        integer revision
+        string timestamp
+        json changes
+        string actor
+    }
+```
+
+Module snapshots cover maintenance, resources and planning. Pydantic validates nested records, duplicate IDs, property/technician references, vendor relationships and quantity bounds. A revision check rejects stale saves. Module audit events are committed in the same transaction as changes. Work-order history uses a separate event table. See [database operations](docs/DATABASE_OPERATIONS.md) and [data model notes](docs/DATA_MODEL.md).
+
+## API reference
+
+| Method | Endpoint | Responsibility |
+| --- | --- | --- |
+| GET | /api/dashboard | Enriched dashboard contract |
+| GET | /api/properties | Property identifiers |
+| GET | /api/summary | Property-filtered reference metrics |
+| GET | /api/work-orders | Paginated work orders |
+| POST | /api/work-orders | Create validated order |
+| PUT / DELETE | /api/work-orders/{rid} | Update or remove an order |
+| GET / POST | /api/technicians | List or create profiles |
+| PUT / DELETE | /api/technicians/{name} | Edit or remove eligible profile |
+| GET / PUT | /api/modules/{name} | Read or revision-check module save |
+| GET | /api/modules/{name}/audit | Revision-linked audit events |
+| GET | /livez, /api/health | Process and database health |
+| GET | /api/metrics | Process-local request statistics |
+
+Example (local fictional demo only):
+
+```sh
+curl 'http://127.0.0.1:8000/api/work-orders?property_id=P-01&limit=5&offset=0'
+curl 'http://127.0.0.1:8000/api/modules/planning'
+```
+
+Use the generated OpenAPI interface at http://127.0.0.1:8000/docs for request schemas. In Entra mode, protected data endpoints require delegated bearer tokens. HTTP 409 means a conflicting/stale write or protected relationship, 422 means validation failed, and 413 means a request exceeds the body limit.
+
+## Metric definitions
+
+| Metric | Definition |
+| --- | --- |
+| Resolution rate | Closed orders / all orders × 100 |
+| Average resolution | Mean elapsed hours of closed orders only |
+| Recorded cost | Sum of work-order costs, not paid invoices |
+| Urgent open | Open orders with urgent priority |
+| Health score | Weighted resolution (40%), assignment (25%), access (20%), capacity (15%); missing components excluded and weights renormalized |
+| Forecast | Mean of the last three complete interior months; rolling-origin mean absolute error when possible |
+| Budget comparison | Work-order costs attributed to creation month, compared against fictional allocations |
+
+Metrics describe synthetic records. They are not actual business outcomes or industry benchmarks. Recommendations use deterministic business rules, not a trained AI model.
+
+## Engineering decisions
+
+| Decision | Rationale | Tradeoff |
+| --- | --- | --- |
+| One UI, two delivery modes | Free interactive demo plus a runnable persistent backend | Browser storage is not shared SQL data |
+| Python-first analytics | Explicit, testable business definitions | Small datasets recomputed in the browser for responsiveness |
+| Snapshot revisions | Detect stale module edits without silent overwrites | Not normalized concurrent relational domain storage |
+| Deterministic synthetic data | Reproducible tests and safe public demo | Not representative production statistics |
+| Internal cloud template | Make a private pilot architecture inspectable | No live Azure resources or integration verification |
+
+## Repository map
+
+| Path | Purpose |
+| --- | --- |
+| app/seed.py, models.py, etl.py | Generate, validate and import |
+| app/analytics.py, intelligence.py, planning.py | Metrics and explainable decisions |
+| app/db.py, operations.py, module_store.py | SQL, domain edits and audits |
+| app/main.py, security.py, hardening.py | API and protection |
+| app/static/ | Shared browser experience |
+| migrations/ | Alembic upgrades |
+| infra/ | Optional Bicep templates |
+| tests/ | Unit, API and browser regression tests |
+| scripts/screenshot_audit.py | Real Chromium screenshots and layout checks |
+| .github/workflows/ | Quality gates and Pages publication |
 
 ## Run locally
 
