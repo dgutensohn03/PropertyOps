@@ -6,6 +6,10 @@ A Python-first maintenance analytics platform that converts fictional property o
 
 The Pages demo uses a validated, Python-generated dataset and Pandas reference metrics. The browser supports instant multi-dimensional filtering and recomputes selected-record summaries with the same metric definitions. GitHub Pages does not host FastAPI or PostgreSQL. The local dashboard retrieves the identical schema from the Python API. If the Pages deployment has not been enabled yet, enable GitHub Actions as the Pages source in repository Settings → Pages and run the deployment workflow.
 
+## Operational intelligence · 4.0 foundation
+
+Actionable maintenance recommendations use actual selected records, with Python reference metrics and browser recalculation after edits. See [deployment readiness](docs/DEPLOYMENT_READINESS.md) for the path from the public demo to a secured hosted prototype. Targets are illustrative demo policy, not industry benchmarks.
+
 ## Interface refinement · v3.2
 
 The interface uses a custom architectural line-art wordmark, consistent SVG close controls, clearer destructive actions, anchored dialog action rows, improved responsive spacing and content-hashed CSS/JavaScript links in the Pages export. The v3.1 local data namespace is retained so existing browser edits are preserved.

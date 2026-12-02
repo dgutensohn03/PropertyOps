@@ -58,3 +58,16 @@ td{vertical-align:middle}
 @media(max-width:760px){.mobile-menu{display:inline-flex}.sidebar .brand{margin-bottom:22px}.filters .field{flex:1 1 calc(50% - 9px)}.page-heading .heading-actions .button{flex:1 1 130px}.metric-value{font-size:27px}.metric:last-child .metric-value{font-size:29px}.panel-heading{align-items:flex-start}.panel-heading .button{align-self:flex-start}.pagination>div{justify-content:flex-start}dialog{padding:18px;max-width:calc(100vw - 24px)}dialog .dialog-footer{bottom:-18px;padding-bottom:3px}.icon-button.close{width:44px;height:44px}.dialog-header h2{font-size:20px}}
 @media(max-width:520px){.edit-grid{grid-template-columns:1fr}.dialog-footer .dialog-spacer{display:none}.dialog-footer .button,.dialog-footer form{flex:1 1 auto}.dialog-footer form .button{width:100%}.dialog-footer .destructive{order:3;flex-basis:100%}.dialog-footer .primary{flex-grow:2}.metric-value{font-size:24px}.metric-top{gap:4px}}
 @media(prefers-reduced-motion:reduce){.tour-progress span{transition:none}}
+
+/* 4.0 foundation: restrained motion and shared icon alignment. */
+:root{--brand-navy:#112638;--brand-sage:#82c9be;--motion-fast:150ms;--motion-panel:200ms}
+.sidebar{background:var(--brand-navy)}.brand-mark{color:var(--brand-sage)}
+.button,.theme-switch{display:inline-flex;align-items:center;justify-content:center;gap:8px;line-height:1.25}
+.theme-switch{justify-content:flex-start}.button svg,.theme-switch svg{width:18px;height:18px;flex:0 0 18px}
+.button,.icon-button,.team-card,.recommendation{transition:background-color var(--motion-fast),border-color var(--motion-fast),box-shadow var(--motion-fast)}
+.button:active:not(:disabled){transform:translateY(1px)}
+.intelligence-panel{margin-bottom:16px}.recommendation{display:flex;align-items:center;gap:14px;border-top:1px solid var(--border);padding:14px 0}.recommendation:first-child{border-top:0}.recommendation-icon{display:grid;place-items:center;flex:0 0 40px;height:40px;background:var(--surface-2);border-radius:10px;color:var(--accent-strong)}.recommendation-icon svg{width:21px;height:21px}.recommendation.high .recommendation-icon{color:var(--danger)}.recommendation-content{flex:1;min-width:0}.recommendation-content h3{font-size:14px;margin:0 0 5px}.recommendation .button{white-space:nowrap}
+dialog[open]{animation:dialog-enter var(--motion-panel) ease-out}.toast{animation:toast-enter var(--motion-panel) ease-out}
+@keyframes dialog-enter{from{opacity:0;transform:translateY(5px) scale(.99)}to{opacity:1;transform:none}}@keyframes toast-enter{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(max-width:650px){.recommendation{flex-wrap:wrap;align-items:flex-start}.recommendation .button{margin-left:54px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.button:active{transform:none}}
