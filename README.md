@@ -6,6 +6,10 @@ A Python-first maintenance analytics platform that converts fictional property o
 
 The Pages demo uses a validated, Python-generated dataset and Pandas reference metrics. The browser supports instant multi-dimensional filtering and recomputes selected-record summaries with the same metric definitions. GitHub Pages does not host FastAPI or PostgreSQL. The local dashboard retrieves the identical schema from the Python API. If the Pages deployment has not been enabled yet, enable GitHub Actions as the Pages source in repository Settings → Pages and run the deployment workflow.
 
+## Operational reliability · 5.0f
+
+Server-generated request IDs, structured HTTP events, process-local request counters and mean latency, separate liveness/readiness endpoints and manager-restricted metrics in Entra mode. See [operations runbook](docs/OPERATIONS_RUNBOOK.md). Centralized monitoring and load tests remain future work.
+
 ## Cloud infrastructure · 5.0e (first increment)
 
 Optional Bicep building blocks under `infra/` describe an internal Container Apps API, Log Analytics and a separately provisioned private PostgreSQL server. The infrastructure workflow compiles templates only and never creates resources. Network integration, registry authentication, Key Vault, live identity verification and the full deployment review remain outstanding. See [Azure pilot guidance](docs/AZURE_PILOT.md). The public Pages demo is unchanged.

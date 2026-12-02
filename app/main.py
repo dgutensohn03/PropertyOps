@@ -3,6 +3,8 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from fastapi import FastAPI, Query, HTTPException, Request
 from app.security import install_security
+from app.observability import Telemetry, ObservabilityMiddleware
+import logging
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
@@ -26,11 +28,22 @@ def create_app(engine=None, auth_mode=None, token_verifier=None):
         yield
     api = FastAPI(title='PropertyOps Intelligence', version='1.0.0', lifespan=lifespan)
     install_security(api,auth_mode,token_verifier)
+    logging.getLogger('propertyops.http').setLevel(logging.INFO)
+    telemetry=Telemetry()
+    api.add_middleware(ObservabilityMiddleware,telemetry=telemetry)
     api.mount('/static', StaticFiles(directory=STATIC), name='static')
 
     @api.get('/', include_in_schema=False)
     def dashboard():
         return FileResponse(STATIC / 'index.html')
+
+    @api.get('/livez', include_in_schema=False)
+    def liveness():
+        return {'status':'ok'}
+
+    @api.get('/api/metrics')
+    def metrics():
+        return {'scope':'current process since startup','http':telemetry.snapshot()}
 
     @api.get('/api/health')
     def health():

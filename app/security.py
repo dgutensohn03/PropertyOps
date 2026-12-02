@@ -34,6 +34,8 @@ class EntraVerifier:
 
 def permission(principal,method,path):
     roles=principal.roles
+    if path=="/api/metrics":
+        return "PropertyOps.Manager" in roles and method in ("GET","HEAD")
     if method in ("GET","HEAD"):
         return bool(roles)
     if "PropertyOps.Manager" in roles:
