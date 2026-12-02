@@ -6,6 +6,10 @@ A Python-first maintenance analytics platform that converts fictional property o
 
 The Pages demo uses a validated, Python-generated dataset and Pandas reference metrics. The browser supports instant multi-dimensional filtering and recomputes selected-record summaries with the same metric definitions. GitHub Pages does not host FastAPI or PostgreSQL. The local dashboard retrieves the identical schema from the Python API. If the Pages deployment has not been enabled yet, enable GitHub Actions as the Pages source in repository Settings → Pages and run the deployment workflow.
 
+## Maintenance operations · 4.3
+
+Make-ready and preventive maintenance modules include fictional unit turns, editable checklists, technician assignments, move-in deadlines, recurring service schedules, completion and calculated next due dates. Python generates initial records and reference summaries; browser changes persist locally in a separate namespace in both demo and API modes. The overview displays portfolio-wide overdue alerts. SQL persistence and authenticated workflows for these new modules remain future work. The simulated day is December 1, 2026.
+
 ## Advanced analytics · 4.2
 
 Forecast & scenarios includes a three-month trailing mean with rolling-origin mean absolute error, a capacity and cost calculator, local configurable targets, property comparisons and printable reports. Improvement plans support manually entered fictional actions, owners, due dates and progress stored locally. Forecasts are descriptive baselines, not validated seasonal predictions; targets do not change the recommendation engine. Benchmark rates are not adjusted for case mix or property size. No real notifications or tasks are dispatched.
