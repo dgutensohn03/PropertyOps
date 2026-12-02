@@ -4,6 +4,7 @@ from app.intelligence import evaluate
 from app.workspace import health, briefing
 from app.planning import forecast, benchmark
 from app.maintenance import maintenance_seed, maintenance_summary
+from app.resources import resource_seed, resource_summary
 from app.operations import enrich, technician_profiles
 
 def dashboard_payload(rows: list[dict], engine=None) -> dict:
@@ -19,8 +20,10 @@ def dashboard_payload(rows: list[dict], engine=None) -> dict:
             'resolution_hours': (closed - created).total_seconds() / 3600 if closed else None,
         })
     maintenance = maintenance_seed({r['property_id'] for r in enriched}, [p['name'] for p in technician_profiles(engine)])
+    resources = resource_seed({r['property_id'] for r in enriched})
     return {
         'schema_version': 1,
+        'resources': {**resources, 'summary': resource_summary(resources, enriched)},
         'maintenance': {**maintenance, 'summary': maintenance_summary(maintenance['turns'], maintenance['preventive'], '2026-12-01')},
         'properties': sorted({row['property_id'] for row in enriched}),
         'records': enriched,

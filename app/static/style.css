@@ -80,3 +80,6 @@ dialog[open]{animation:dialog-enter var(--motion-panel) ease-out}.toast{animatio
 
 /* 4.3 maintenance operation cards */
 .turn-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}.turn-card{border:1px solid var(--border);border-radius:12px;padding:15px;display:flex;flex-direction:column;gap:9px;background:var(--surface)}.turn-card .workspace-order{padding:0 0 10px}.turn-card .hint{margin-top:3px}.turn-card .health-track{margin:0 0 5px}.turn-check{display:flex;align-items:center;gap:9px;font-size:13px;min-height:28px}.turn-check input{width:17px;height:17px;accent-color:var(--accent);flex:none}.turn-check:has(input:checked) span{color:var(--muted)}.turn-card>.button{margin-top:auto}.turn-card .pill{flex-shrink:0}#preventive-list .heading-actions{flex-wrap:nowrap}@media(max-width:380px){.turn-grid{grid-template-columns:1fr}}
+
+/* 4.4 resource management */
+.resource-filter{max-width:320px;margin:12px 0 18px}.resource-actions{display:flex;gap:6px;flex-wrap:wrap}.resource-subheading{margin:22px 0 12px}#resource-alerts .recommendation:first-child{border-top:1px solid var(--border)}
