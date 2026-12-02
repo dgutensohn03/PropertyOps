@@ -18,7 +18,7 @@ from app.maintenance import maintenance_seed
 from app.resources import resource_seed
 from pydantic import ValidationError
 from app.dashboard import dashboard_payload
-from app.operations import MaintenanceEdit, save, remove, TechnicianEdit, change_technician, technician_profiles
+from app.operations import MaintenanceEdit, save, remove, TechnicianEdit, change_technician, technician_profiles, TECHNICIANS
 
 STATIC = Path(__file__).parent / 'static'
 
@@ -63,7 +63,7 @@ def create_app(engine=None, auth_mode=None, token_verifier=None):
 
     def module_default(name):
         properties={r['property_id'] for r in read_orders(engine)}
-        if name=='maintenance': return maintenance_seed(properties,[p['name'] for p in technician_profiles(engine)])
+        if name=='maintenance': return maintenance_seed(properties,TECHNICIANS)
         if name=='resources': return resource_seed(properties)
         return {'resolution':90,'access':85,'tasks':[]}
 

@@ -1,4 +1,7 @@
 # PropertyOps Intelligence
+
+> **Version note:** This is the original Python fundamentals learning guide. Some historical implementation descriptions predate later operational, security, migration, and browser features. For current functionality and installation, see the [README](../README.md) and [engineering walkthrough](PORTFOLIO_GUIDE.md).
+
 ## Implementation case study & Python technical interview study guide
 
 **Project type:** Independent, synthetic-data portfolio demonstration  
