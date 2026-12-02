@@ -3,6 +3,8 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from fastapi import FastAPI, Query, HTTPException, Request
 from app.security import install_security
+from app.hardening import HardeningMiddleware
+from app.module_store import validate
 from app.observability import Telemetry, ObservabilityMiddleware
 import logging
 from fastapi.responses import FileResponse
@@ -30,6 +32,7 @@ def create_app(engine=None, auth_mode=None, token_verifier=None):
     install_security(api,auth_mode,token_verifier)
     logging.getLogger('propertyops.http').setLevel(logging.INFO)
     telemetry=Telemetry()
+    api.add_middleware(HardeningMiddleware)
     api.add_middleware(ObservabilityMiddleware,telemetry=telemetry)
     api.mount('/static', StaticFiles(directory=STATIC), name='static')
 
@@ -77,7 +80,18 @@ def create_app(engine=None, auth_mode=None, token_verifier=None):
     @api.put('/api/modules/{name}')
     def put_module(name: str, edit: Write, request: Request):
         if name not in SCHEMAS: raise HTTPException(404,'Unknown module')
-        try: return write_module(engine,name,edit.revision,edit.payload,actor=request.state.actor)
+        try:
+            payload=validate(name,edit.payload)
+            known_properties={r['property_id'] for r in read_orders(engine)}
+            known_technicians={'Unassigned',*[p['name'] for p in technician_profiles(engine)]}
+            for records in payload.values():
+                if isinstance(records,list):
+                    for record in records:
+                        if 'property_id' in record and record['property_id'] not in known_properties:
+                            raise ValueError('Unknown property in module')
+                        if 'technician' in record and record['technician'] not in known_technicians:
+                            raise ValueError('Unknown technician in module')
+            return write_module(engine,name,edit.revision,payload,actor=request.state.actor)
         except Conflict as exc: raise HTTPException(409,str(exc)) from exc
         except (ValueError,ValidationError) as exc: raise HTTPException(422,str(exc)) from exc
 
@@ -98,7 +112,11 @@ def create_app(engine=None, auth_mode=None, token_verifier=None):
 
     @api.delete('/api/technicians/{name}')
     def delete_technician(name: str):
-        try: return {'name': change_technician(engine, old_name=name)}
+        try:
+            maintenance=read_module(engine,'maintenance',module_default('maintenance'))['payload']
+            if any(r['technician']==name for kind in ('turns','preventive') for r in maintenance[kind]):
+                raise ValueError('Technician has maintenance assignments; reassign them first')
+            return {'name': change_technician(engine, old_name=name)}
         except KeyError: raise HTTPException(404, 'Unknown technician')
         except ValueError as exc: raise HTTPException(409, str(exc)) from exc
 

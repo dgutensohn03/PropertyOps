@@ -1,6 +1,6 @@
 """Portable SQL persistence; SQLite by default, PostgreSQL via DATABASE_URL."""
 import os
-from sqlalchemy import create_engine, MetaData, Table, Column, String, Float, Text, select, delete, insert
+from sqlalchemy import event, create_engine, MetaData, Table, Column, String, Float, Text, select, delete, insert
 
 metadata = MetaData()
 orders = Table('work_orders', metadata,
@@ -13,7 +13,12 @@ orders = Table('work_orders', metadata,
     Column('closed_at', Text), Column('cost', Float, nullable=False))
 
 def make_engine(url: str | None = None):
-    return create_engine(url or os.getenv('DATABASE_URL', 'sqlite:///propertyops.db'))
+    engine=create_engine(url or os.getenv('DATABASE_URL', 'sqlite:///propertyops.db'),pool_pre_ping=True)
+    if engine.dialect.name=='sqlite':
+        @event.listens_for(engine,'connect')
+        def enable_foreign_keys(connection, _):
+            connection.execute('PRAGMA foreign_keys=ON')
+    return engine
 
 def initialize(engine):
     metadata.create_all(engine)

@@ -30,7 +30,7 @@ class TechnicianEdit(BaseModel):
     name: str = Field(min_length=2, max_length=80, pattern=r'^[A-Za-z][A-Za-z .-]{1,79}$')
     role: str = Field(min_length=1,max_length=80)
     specialty: str = Field(min_length=1,max_length=80)
-    email: str = Field(default='',max_length=120)
+    email: str = Field(default='',max_length=120,pattern=r'^(?:[^\s@]+@example\.invalid)?$')
     availability: Literal['Available','On shift','Off shift','On leave']
 
 def change_technician(engine, edit=None, old_name=None):
@@ -116,7 +116,9 @@ def save(engine, edit, order_id=None):
         raise ValueError('Unknown technician')
     now = datetime.now(timezone.utc).isoformat()
     all_rows = read_orders(engine)
-    residents = directory([r['property_id'] for r in all_rows] + [edit.property_id])
+    if edit.property_id not in {r['property_id'] for r in all_rows}:
+        raise ValueError('Unknown property')
+    residents = directory([r['property_id'] for r in all_rows])
     if not any(r['id']==edit.resident_id and r['property_id']==edit.property_id for r in residents):
         raise ValueError('Resident must belong to selected property')
     if edit.property_id not in {r['property_id'] for r in all_rows}:

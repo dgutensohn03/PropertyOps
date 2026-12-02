@@ -41,7 +41,7 @@ def permission(principal,method,path):
     if "PropertyOps.Manager" in roles:
         return True
     if "PropertyOps.Supervisor" in roles:
-        return path.startswith("/api/work-orders") or path=="/api/modules/maintenance"
+        return path=="/api/work-orders" or path.startswith("/api/work-orders/") or path=="/api/modules/maintenance"
     return False
 
 def install_security(api,mode=None,verifier=None):
@@ -55,7 +55,7 @@ def install_security(api,mode=None,verifier=None):
         if mode=="entra" and path.startswith("/api/") and path!="/api/health":
             from starlette.concurrency import run_in_threadpool
             scheme,_,token=request.headers.get("Authorization","").partition(" ")
-            if scheme.lower()!="bearer" or not token:
+            if scheme.lower()!="bearer" or not token or len(token)>16384:
                 return JSONResponse({"detail":"Bearer token required"},401,headers={"WWW-Authenticate":"Bearer"})
             try:
                 principal=await run_in_threadpool(verifier,token)
