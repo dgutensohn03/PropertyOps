@@ -1,6 +1,7 @@
 """Prepare a browser-safe analytics snapshot from validated UTC records."""
 from app.analytics import summarize
 from app.intelligence import evaluate
+from app.workspace import health, briefing
 from app.operations import enrich, technician_profiles
 
 def dashboard_payload(rows: list[dict], engine=None) -> dict:
@@ -26,4 +27,6 @@ def dashboard_payload(rows: list[dict], engine=None) -> dict:
         'history': events,
         'reference_summary': summarize(rows),
         'intelligence': evaluate(enriched),
+        'health': health(enriched),
+        'briefing': briefing(enriched, '2026-12-01T18:00:00Z'),
     }
