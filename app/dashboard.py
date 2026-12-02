@@ -5,6 +5,7 @@ from app.workspace import health, briefing
 from app.planning import forecast, benchmark
 from app.maintenance import maintenance_seed, maintenance_summary
 from app.resources import resource_seed, resource_summary
+from app.reporting import executive_report
 from app.operations import enrich, technician_profiles
 
 def dashboard_payload(rows: list[dict], engine=None) -> dict:
@@ -35,6 +36,7 @@ def dashboard_payload(rows: list[dict], engine=None) -> dict:
         'reference_summary': summarize(rows),
         'intelligence': evaluate(enriched),
         'health': health(enriched),
+        'executive_report': executive_report(enriched),
         'planning': {'forecast': forecast(enriched), 'benchmark': benchmark(enriched)},
         'briefing': briefing(enriched, '2026-12-01T18:00:00Z'),
     }

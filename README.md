@@ -6,6 +6,10 @@ A Python-first maintenance analytics platform that converts fictional property o
 
 The Pages demo uses a validated, Python-generated dataset and Pandas reference metrics. The browser supports instant multi-dimensional filtering and recomputes selected-record summaries with the same metric definitions. GitHub Pages does not host FastAPI or PostgreSQL. The local dashboard retrieves the identical schema from the Python API. If the Pages deployment has not been enabled yet, enable GitHub Actions as the Pages source in repository Settings → Pages and run the deployment workflow.
 
+## Executive experience · 4.5
+
+Executive reports use independent property and creation-month filters, printable branding and CSV work-order summary metrics. Current resource and maintenance snapshots are explicitly distinguished from historical cohorts. Global search indexes fictional work orders, residents, technicians, resource records, maintenance and planning actions, and pages; some results navigate to the matching module rather than individual records. The learning center includes six source-linked lessons and locally tracked knowledge checks. Navigation groups are collapsible. No new external services are required.
+
 ## Resources and finance · 4.4
 
 Inventory, equipment, fictional vendors and monthly property allocations support local CRUD, stock receipt/usage history, warranty and condition tracking, and budget comparisons recalculated from work-order costs. Overview alerts surface low stock, poor equipment condition and overspending. Costs are attributed by work-order creation month, not invoice or payment date. New resource records are browser-local in both modes; no accounting, procurement or real vendor integrations exist. Equipment service notes are manual, not automatically linked repair history.
