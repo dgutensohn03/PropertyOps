@@ -6,6 +6,10 @@ A Python-first maintenance analytics platform that converts fictional property o
 
 The Pages demo uses a validated, Python-generated dataset and Pandas reference metrics. The browser supports instant multi-dimensional filtering and recomputes selected-record summaries with the same metric definitions. GitHub Pages does not host FastAPI or PostgreSQL. The local dashboard retrieves the identical schema from the Python API. If the Pages deployment has not been enabled yet, enable GitHub Actions as the Pages source in repository Settings → Pages and run the deployment workflow.
 
+## Hosted prototype foundation · 5.0a
+
+New SQL-backed module snapshot endpoints at `/api/modules/{maintenance|resources|planning}` validate records and enforce optimistic revisions (409 on stale writes). This is a prototype API foundation, not authenticated or tenant-isolated. The newer UI modules still use browser-local storage pending the asynchronous adapter integration. Docker Compose no longer replaces work orders on startup. To populate a fresh local database, run `docker compose up -d --build` followed by `docker compose exec api python -m app.bootstrap` (once, then refresh the UI). This command refuses to replace existing work orders; the older ETL command remains an explicit destructive snapshot import. Keep the API bound to localhost and use fictional data only.
+
 ## Quality assurance · 4.6
 
 Browser regression tests exercise all main views, local work-order creation and reload, role selection, global search, learning checks, turnover checklists, stock movements, mobile navigation and report export. Install `pytest-playwright`, run `python -m playwright install chromium`, then `python -m pytest tests/browser -q`. Pages deployment now requires the browser suite to pass. Reset restores all fictional local operational datasets and learning progress while retaining appearance preferences. Technician deletion checks locally assigned maintenance records as well as work orders. These checks do not establish complete accessibility or production readiness.

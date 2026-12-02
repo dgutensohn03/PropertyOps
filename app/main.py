@@ -8,6 +8,10 @@ from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from app.db import make_engine, initialize, read_orders
 from app.analytics import summarize
+from app.module_store import SCHEMAS, Write, read_module, write_module, Conflict
+from app.maintenance import maintenance_seed
+from app.resources import resource_seed
+from pydantic import ValidationError
 from app.dashboard import dashboard_payload
 from app.operations import MaintenanceEdit, save, remove, TechnicianEdit, change_technician, technician_profiles
 
@@ -38,6 +42,24 @@ def create_app(engine=None):
     @api.get('/api/dashboard')
     def dashboard_data():
         return dashboard_payload(read_orders(engine), engine)
+
+    def module_default(name):
+        properties={r['property_id'] for r in read_orders(engine)}
+        if name=='maintenance': return maintenance_seed(properties,[p['name'] for p in technician_profiles(engine)])
+        if name=='resources': return resource_seed(properties)
+        return {'resolution':90,'access':85,'tasks':[]}
+
+    @api.get('/api/modules/{name}')
+    def get_module(name: str):
+        if name not in SCHEMAS: raise HTTPException(404,'Unknown module')
+        return read_module(engine,name,module_default(name))
+
+    @api.put('/api/modules/{name}')
+    def put_module(name: str, edit: Write):
+        if name not in SCHEMAS: raise HTTPException(404,'Unknown module')
+        try: return write_module(engine,name,edit.revision,edit.payload)
+        except Conflict as exc: raise HTTPException(409,str(exc)) from exc
+        except (ValueError,ValidationError) as exc: raise HTTPException(422,str(exc)) from exc
 
     @api.get('/api/technicians')
     def list_technicians():
