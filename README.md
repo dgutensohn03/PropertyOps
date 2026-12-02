@@ -6,6 +6,10 @@ A Python-first maintenance analytics platform that converts fictional property o
 
 The Pages demo uses a validated, Python-generated dataset and Pandas reference metrics. The browser supports instant multi-dimensional filtering and recomputes selected-record summaries with the same metric definitions. GitHub Pages does not host FastAPI or PostgreSQL. The local dashboard retrieves the identical schema from the Python API. If the Pages deployment has not been enabled yet, enable GitHub Actions as the Pages source in repository Settings → Pages and run the deployment workflow.
 
+## Security foundation · 5.0d (first increment)
+
+Optional Entra delegated bearer-token verification protects data APIs in `PROPERTYOPS_AUTH_MODE=entra`. Manager, supervisor and analyst roles are enforced server-side; module audit events record the verified principal. The default demo mode is unauthenticated and must remain localhost-only. Entra mode currently supports API clients, not interactive browser login. All permitted readers can see the single fictional portfolio; there is no property or tenant isolation, technician self-service authorization or authenticated work-order audit identity yet. See `docs/SECURITY.md` before attempting any hosted deployment.
+
 ## Database integrity · 5.0c (first increment)
 
 Alembic establishes the existing prototype schema and adds revision-linked module audit events in the same transaction as module saves. Run `alembic upgrade head` before starting a persistent API; Compose does this automatically. `/api/modules/{name}/audit` exposes recent module changes. Audits identify changed record IDs and scalar preferences, not authenticated actors; initial saves are recorded relative to an empty stored snapshot. Existing module snapshots are retained; normalized domain tables and tenant-level constraints remain future work. Back up a persistent database before migration. Downgrades are intentionally disabled rather than silently deleting records. Local test initialization still uses SQLAlchemy metadata.

@@ -15,6 +15,7 @@ module_audit = Table("module_audit", metadata,
     Column("revision",Integer,nullable=False),
     Column("timestamp",String(40),nullable=False),
     Column("changes",JSON,nullable=False),
+    Column("actor",String(80),nullable=True),
     UniqueConstraint("module","revision",name="uq_module_audit_revision"))
 Short = Annotated[str, Field(min_length=1,max_length=120)]
 Money = Annotated[float, Field(ge=0,le=10000000,allow_inf_nan=False)]
@@ -141,7 +142,7 @@ def audit_events(engine,name,limit=50):
     with engine.connect() as c:
         return [dict(r) for r in c.execute(select(module_audit).where(module_audit.c.module==name).order_by(module_audit.c.revision.desc()).limit(limit)).mappings()]
 class Conflict(Exception): pass
-def write_module(engine,name,revision,payload):
+def write_module(engine,name,revision,payload,actor=None):
     payload=validate(name,payload)
     try:
         with engine.begin() as c:
@@ -151,7 +152,7 @@ def write_module(engine,name,revision,payload):
             else:
                 result=c.execute(update(modules).where(modules.c.name==name,modules.c.revision==revision).values(revision=revision+1,payload=payload))
                 if result.rowcount!=1: raise Conflict("Stale module revision; reload before editing")
-            c.execute(insert(module_audit).values(id=str(uuid4()),module=name,revision=revision+1,timestamp=datetime.now(timezone.utc).isoformat(),changes=change_summary(previous,payload)))
+            c.execute(insert(module_audit).values(id=str(uuid4()),module=name,revision=revision+1,timestamp=datetime.now(timezone.utc).isoformat(),changes=change_summary(previous,payload),actor=actor))
     except IntegrityError as exc:
         raise Conflict("Module already saved; reload before editing") from exc
     return {"revision":revision+1,"payload":payload}

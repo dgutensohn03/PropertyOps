@@ -1,7 +1,8 @@
 """Maintenance demonstration API and same-origin dashboard."""
 from contextlib import asynccontextmanager
 from pathlib import Path
-from fastapi import FastAPI, Query, HTTPException
+from fastapi import FastAPI, Query, HTTPException, Request
+from app.security import install_security
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
@@ -17,13 +18,14 @@ from app.operations import MaintenanceEdit, save, remove, TechnicianEdit, change
 
 STATIC = Path(__file__).parent / 'static'
 
-def create_app(engine=None):
+def create_app(engine=None, auth_mode=None, token_verifier=None):
     engine = engine if engine is not None else make_engine()
     @asynccontextmanager
     async def lifespan(application):
         initialize(engine)
         yield
     api = FastAPI(title='PropertyOps Intelligence', version='1.0.0', lifespan=lifespan)
+    install_security(api,auth_mode,token_verifier)
     api.mount('/static', StaticFiles(directory=STATIC), name='static')
 
     @api.get('/', include_in_schema=False)
@@ -60,9 +62,9 @@ def create_app(engine=None):
         return audit_events(engine,name,limit)
 
     @api.put('/api/modules/{name}')
-    def put_module(name: str, edit: Write):
+    def put_module(name: str, edit: Write, request: Request):
         if name not in SCHEMAS: raise HTTPException(404,'Unknown module')
-        try: return write_module(engine,name,edit.revision,edit.payload)
+        try: return write_module(engine,name,edit.revision,edit.payload,actor=request.state.actor)
         except Conflict as exc: raise HTTPException(409,str(exc)) from exc
         except (ValueError,ValidationError) as exc: raise HTTPException(422,str(exc)) from exc
 
