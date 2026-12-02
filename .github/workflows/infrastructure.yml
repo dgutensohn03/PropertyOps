@@ -1,0 +1,23 @@
+name: Infrastructure validation
+on:
+  push:
+    paths:
+      - 'infra/**'
+      - '.github/workflows/infrastructure.yml'
+  pull_request:
+    paths:
+      - 'infra/**'
+      - '.github/workflows/infrastructure.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile Bicep templates (no Azure deployment)
+        run: |
+          az bicep install
+          az bicep build --file infra/main.bicep --outfile /tmp/propertyops-app.json
+          az bicep build --file infra/data.bicep --outfile /tmp/propertyops-db.json
