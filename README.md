@@ -6,6 +6,10 @@ A Python-first maintenance analytics platform that converts fictional property o
 
 The Pages demo uses a validated, Python-generated dataset and Pandas reference metrics. The browser supports instant multi-dimensional filtering and recomputes selected-record summaries with the same metric definitions. GitHub Pages does not host FastAPI or PostgreSQL. The local dashboard retrieves the identical schema from the Python API. If the Pages deployment has not been enabled yet, enable GitHub Actions as the Pages source in repository Settings → Pages and run the deployment workflow.
 
+## Advanced analytics · 4.2
+
+Forecast & scenarios includes a three-month trailing mean with rolling-origin mean absolute error, a capacity and cost calculator, local configurable targets, property comparisons and printable reports. Improvement plans support manually entered fictional actions, owners, due dates and progress stored locally. Forecasts are descriptive baselines, not validated seasonal predictions; targets do not change the recommendation engine. Benchmark rates are not adjusted for case mix or property size. No real notifications or tasks are dispatched.
+
 ## Intelligent workspaces · 4.1
 
 Four simulated role perspectives, active technician assignments, date-scoped daily briefing and explainable weighted health scoring. Scores exclude missing denominators and expose included weight. Demo roles are navigation preferences, not authorization. Existing browser data remains intact.
