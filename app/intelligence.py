@@ -7,7 +7,7 @@ def evaluate(records):
     """Return auditable counts and a score with explicit denominators."""
     active = [r for r in records if r["status"] == "open"]
     urgent = [r for r in active if r["priority"] == "urgent"]
-    unassigned = [r for r in active if r.get("technician", "Unassigned") == "Unassigned"]
+    unassigned = [r for r in active if not r.get("technician") or r["technician"] == "Unassigned"]
     urgent_unassigned = [r for r in unassigned if r["priority"] == "urgent"]
     access = [r for r in active if r.get("pte") != "granted" or r.get("appointment_required")]
     workload = Counter(r["technician"] for r in active if r.get("technician") not in (None, "Unassigned"))

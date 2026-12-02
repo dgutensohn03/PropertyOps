@@ -20,6 +20,9 @@ jobs:
           python-version: '3.12'
       - run: pip install -r requirements-dev.txt
       - run: python -m pytest -q
+      - run: pip install pytest-playwright
+      - run: python -m playwright install --with-deps chromium
+      - run: python -m pytest tests/browser -q --browser chromium
       - run: python -m app.export_pages
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

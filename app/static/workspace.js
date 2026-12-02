@@ -9,7 +9,7 @@ analyst:['Business systems analyst','Investigate metrics and operational improve
 function workspaceRole(){return $('workspace-role').value;}
 function initializeWorkspace(){const select=$('workspace-tech'),previous=select.value;select.replaceChildren();for(const p of state.profiles){const o=el('option',p.name);o.value=p.name;select.append(o);}if(state.profiles.some(p=>p.name===previous))select.value=previous;else{try{const saved=localStorage.getItem('propertyops-demo-tech');if(state.profiles.some(p=>p.name===saved))select.value=saved;}catch{}}updateWorkspaceNavigation();}
 function updateWorkspaceNavigation(){const role=workspaceRole();$('tech-picker').hidden=role!=='technician';document.querySelector('[data-view="assignments"]').hidden=role!=='technician';}
-try{const saved=localStorage.getItem('propertyops-demo-role');if(workspaceRoles[saved])$('workspace-role').value=saved;}catch{}
+try{const saved=localStorage.getItem('propertyops-demo-role');if(Object.hasOwn(workspaceRoles,saved))$('workspace-role').value=saved;}catch{}
 $('workspace-role').addEventListener('change',()=>{try{localStorage.setItem('propertyops-demo-role',workspaceRole());}catch{}updateWorkspaceNavigation();if(state.loaded){state.insightIds=null;go(workspaceRole()==='manager'?'overview':workspaceRoles[workspaceRole()][2]);}});
 $('workspace-tech').addEventListener('change',()=>{try{localStorage.setItem('propertyops-demo-tech',$('workspace-tech').value);}catch{}if(state.loaded)render();});
 function workspaceReview(records){state.insightIds=new Set(records.map(r=>r.id));$('search').value='';state.page=0;go('work-orders');}
