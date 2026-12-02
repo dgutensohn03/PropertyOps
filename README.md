@@ -6,6 +6,10 @@ A Python-first maintenance analytics platform that converts fictional property o
 
 The Pages demo uses a validated, Python-generated dataset and Pandas reference metrics. The browser supports instant multi-dimensional filtering and recomputes selected-record summaries with the same metric definitions. GitHub Pages does not host FastAPI or PostgreSQL. The local dashboard retrieves the identical schema from the Python API. If the Pages deployment has not been enabled yet, enable GitHub Actions as the Pages source in repository Settings → Pages and run the deployment workflow.
 
+## Cloud integration · 5.0h (increment)
+
+The optional infrastructure now includes a VNet, delegated application/database subnets and linked private DNS, plus an internal Container Apps environment configuration. A separate CI workflow builds the Docker image and exercises local PostgreSQL migration, seeding, API writes and restart persistence. See [deployment checklist](docs/CLOUD_DEPLOYMENT_CHECKLIST.md). No image publishing or Azure provisioning occurs. Registry/Key Vault, live identity, network validation and remaining security gates require further work.
+
 ## Security hardening · 5.0g (increment)
 
 API writes are capped at 4 MiB, response security headers are applied, module writes validate property and technician references, SQLite foreign keys are enabled and database connections are checked before reuse. A separate scheduled dependency audit uses pip-audit. Existing snapshot validation remains application-level and is not a complete concurrent referential-integrity guarantee. Interactive Entra login, property isolation, normalized domain tables and live cloud security testing remain outstanding. The public demo is unaffected.

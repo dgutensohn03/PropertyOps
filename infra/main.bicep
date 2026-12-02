@@ -9,6 +9,8 @@ param location string = resourceGroup().location
 param image string
 param tenantId string
 param apiClientId string
+@description('Existing subnet delegated to Microsoft.App/environments.')
+param appSubnetId string
 @secure()
 @description('SQLAlchemy PostgreSQL URL with TLS required. Use a dedicated least-privilege database account.')
 param databaseUrl string
@@ -29,6 +31,16 @@ resource environment 'Microsoft.App/managedEnvironments@2024-03-01' = {
   name: 'propertyops-${suffix}-env'
   location: location
   properties: {
+    vnetConfiguration: {
+      infrastructureSubnetId: appSubnetId
+      internal: true
+    }
+    workloadProfiles: [
+      {
+        name: 'Consumption'
+        workloadProfileType: 'Consumption'
+      }
+    ]
     appLogsConfiguration: {
       destination: 'log-analytics'
       logAnalyticsConfiguration: {
@@ -43,6 +55,7 @@ resource app 'Microsoft.App/containerApps@2024-03-01' = {
   location: location
   properties: {
     managedEnvironmentId: environment.id
+    workloadProfileName: 'Consumption'
     configuration: {
       activeRevisionsMode: 'Single'
       secrets: [
@@ -86,6 +99,15 @@ resource app 'Microsoft.App/containerApps@2024-03-01' = {
             }
           ]
           probes: [
+            {
+              type: 'Liveness'
+              httpGet: {
+                path: '/livez'
+                port: 8000
+              }
+              initialDelaySeconds: 15
+              periodSeconds: 30
+            }
             {
               type: 'Readiness'
               httpGet: {

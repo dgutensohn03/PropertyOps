@@ -1,0 +1,39 @@
+name: PostgreSQL container smoke test
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'app/**'
+      - 'migrations/**'
+      - 'requirements*.txt'
+      - 'Dockerfile'
+      - 'compose.yaml'
+      - '.github/workflows/container-smoke.yml'
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and start isolated local containers
+        run: docker compose up -d --build
+      - name: Verify API, migration, seed and restart persistence
+        run: |
+          set -eu
+          curl --retry 30 --retry-delay 2 --retry-all-errors --fail --silent http://127.0.0.1:8000/api/health
+          docker compose exec -T api python -m app.bootstrap
+          docker compose exec -T api alembic current
+          python scripts/container_smoke.py write
+          docker compose restart api
+          curl --retry 30 --retry-delay 2 --retry-all-errors --fail --silent http://127.0.0.1:8000/api/health
+          python scripts/container_smoke.py verify
+      - name: Diagnostics
+        if: failure()
+        run: docker compose logs --no-color
+      - name: Remove disposable CI resources
+        if: always()
+        run: docker compose down -v
