@@ -84,10 +84,24 @@ def test_mobile_and_report(page,demo_url):
     ready(page,demo_url)
     page.locator("#menu").click()
     assert page.locator("#menu").get_attribute("aria-expanded")=="true"
-    page.locator('#nav a[data-view="reports"]').click()
+    reports=page.locator('#nav a[data-view="reports"]')
+    group=reports.locator("xpath=ancestor::details[1]")
+    assert not group.evaluate("(el)=>el.open")
+    group.locator("summary").click()
+    reports.click()
+    assert page.locator("#menu").get_attribute("aria-expanded")=="false"
     page.locator("#view-reports").wait_for(state="visible")
     page.locator("#report-property").select_option(index=1)
     assert "Executive maintenance report" in page.locator("#reports-list").inner_text()
     with page.expect_download() as download:
         page.locator("#report-download").click()
     assert download.value.suggested_filename=="propertyops-executive-summary.csv"
+
+def test_separate_case_study(page,demo_url):
+    ready(page,demo_url)
+    assert page.locator("#view-implementation").count()==0
+    page.locator("#case-link").click()
+    page.wait_for_url(demo_url+"case-study/")
+    assert "From maintenance requests" in page.locator("h1").inner_text()
+    page.get_by_role("link",name="Explore the interactive demo").click()
+    page.locator("#app").wait_for(state="visible")

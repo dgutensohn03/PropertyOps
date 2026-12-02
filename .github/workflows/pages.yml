@@ -24,6 +24,8 @@ jobs:
       - run: python -m playwright install --with-deps chromium
       - run: python -m pytest tests/browser -q --browser chromium
       - run: python -m app.export_pages
+      - name: Capture actual application previews
+        run: python -m scripts.screenshot_audit --featured-only --output _site/previews
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

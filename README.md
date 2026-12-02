@@ -6,6 +6,14 @@ A Python-first, interactive property operations prototype combining maintenance 
 
 [**Launch the free interactive demo**](https://dgutensohn03.github.io/PropertyOps/) · [Engineering case study](https://dgutensohn03.github.io/PropertyOps/case-study/) · [Python study guide](docs/CASE_STUDY.md) · [Automated checks](https://github.com/dgutensohn03/PropertyOps/actions)
 
+## Application preview
+
+[![Actual desktop overview captured by Chromium during deployment](https://dgutensohn03.github.io/PropertyOps/previews/desktop-overview.png)](https://dgutensohn03.github.io/PropertyOps/)
+
+[Work-order screenshot](https://dgutensohn03.github.io/PropertyOps/previews/desktop-work-orders.png) · [Planning screenshot](https://dgutensohn03.github.io/PropertyOps/previews/desktop-planning.png) · [Mobile overview](https://dgutensohn03.github.io/PropertyOps/previews/mobile-overview.png) · [Case study screenshot](https://dgutensohn03.github.io/PropertyOps/previews/desktop-case-study.png)
+
+Images are captured from the exported application by Chromium during the Pages build, not mockups. The full visual audit is available in [GitHub Actions](https://github.com/dgutensohn03/PropertyOps/actions/workflows/visual-audit.yml).
+
 ## Explore in three minutes
 
 | Explore | What it demonstrates |
