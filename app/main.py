@@ -8,7 +8,7 @@ from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from app.db import make_engine, initialize, read_orders
 from app.analytics import summarize
-from app.module_store import SCHEMAS, Write, read_module, write_module, Conflict
+from app.module_store import SCHEMAS, Write, read_module, write_module, Conflict, audit_events
 from app.maintenance import maintenance_seed
 from app.resources import resource_seed
 from pydantic import ValidationError
@@ -53,6 +53,11 @@ def create_app(engine=None):
     def get_module(name: str):
         if name not in SCHEMAS: raise HTTPException(404,'Unknown module')
         return read_module(engine,name,module_default(name))
+
+    @api.get('/api/modules/{name}/audit')
+    def module_history(name: str, limit: int = Query(50, ge=1, le=200)):
+        if name not in SCHEMAS: raise HTTPException(404,'Unknown module')
+        return audit_events(engine,name,limit)
 
     @api.put('/api/modules/{name}')
     def put_module(name: str, edit: Write):

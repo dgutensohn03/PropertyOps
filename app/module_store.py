@@ -1,13 +1,21 @@
 """Versioned SQL snapshots for prototype modules; not a multi-tenant security boundary."""
 from typing import Literal, Annotated
-from datetime import date
+from datetime import date, datetime, timezone
+from uuid import uuid4
 from pydantic import BaseModel, ConfigDict, Field, model_validator
-from sqlalchemy import Table, Column, String, Integer, JSON, select, insert, update
+from sqlalchemy import Table, Column, String, Integer, JSON, ForeignKey, UniqueConstraint, select, insert, update
 from sqlalchemy.exc import IntegrityError
 from app.db import metadata
 
 modules = Table("module_snapshots", metadata, Column("name", String(30), primary_key=True),
                 Column("revision", Integer, nullable=False), Column("payload", JSON, nullable=False))
+module_audit = Table("module_audit", metadata,
+    Column("id",String(36),primary_key=True),
+    Column("module",String(30),ForeignKey("module_snapshots.name"),nullable=False,index=True),
+    Column("revision",Integer,nullable=False),
+    Column("timestamp",String(40),nullable=False),
+    Column("changes",JSON,nullable=False),
+    UniqueConstraint("module","revision",name="uq_module_audit_revision"))
 Short = Annotated[str, Field(min_length=1,max_length=120)]
 Money = Annotated[float, Field(ge=0,le=10000000,allow_inf_nan=False)]
 Quantity = Annotated[int, Field(ge=0,le=10000000,strict=True)]
@@ -116,16 +124,34 @@ def read_module(engine,name,default):
     with engine.connect() as c:
         row=c.execute(select(modules).where(modules.c.name==name)).mappings().first()
     return {"revision":row["revision"],"payload":row["payload"]} if row else {"revision":0,"payload":default}
+def change_summary(before,after):
+    result={}
+    for key,value in after.items():
+        old=before.get(key)
+        if isinstance(value,list):
+            a={r["id"]:r for r in old or []}
+            b={r["id"]:r for r in value}
+            result[key]={"added":sorted(b.keys()-a.keys()),"removed":sorted(a.keys()-b.keys()),
+                         "updated":sorted(k for k in a.keys()&b.keys() if a[k]!=b[k])}
+        elif old!=value:
+            result[key]={"before":old,"after":value}
+    return result
+
+def audit_events(engine,name,limit=50):
+    with engine.connect() as c:
+        return [dict(r) for r in c.execute(select(module_audit).where(module_audit.c.module==name).order_by(module_audit.c.revision.desc()).limit(limit)).mappings()]
 class Conflict(Exception): pass
 def write_module(engine,name,revision,payload):
     payload=validate(name,payload)
     try:
         with engine.begin() as c:
+            previous=c.execute(select(modules.c.payload).where(modules.c.name==name,modules.c.revision==revision)).scalar_one_or_none() or {}
             if revision==0:
                 c.execute(insert(modules).values(name=name,revision=1,payload=payload))
             else:
                 result=c.execute(update(modules).where(modules.c.name==name,modules.c.revision==revision).values(revision=revision+1,payload=payload))
                 if result.rowcount!=1: raise Conflict("Stale module revision; reload before editing")
+            c.execute(insert(module_audit).values(id=str(uuid4()),module=name,revision=revision+1,timestamp=datetime.now(timezone.utc).isoformat(),changes=change_summary(previous,payload)))
     except IntegrityError as exc:
         raise Conflict("Module already saved; reload before editing") from exc
     return {"revision":revision+1,"payload":payload}

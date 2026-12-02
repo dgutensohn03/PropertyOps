@@ -6,6 +6,10 @@ A Python-first maintenance analytics platform that converts fictional property o
 
 The Pages demo uses a validated, Python-generated dataset and Pandas reference metrics. The browser supports instant multi-dimensional filtering and recomputes selected-record summaries with the same metric definitions. GitHub Pages does not host FastAPI or PostgreSQL. The local dashboard retrieves the identical schema from the Python API. If the Pages deployment has not been enabled yet, enable GitHub Actions as the Pages source in repository Settings → Pages and run the deployment workflow.
 
+## Database integrity · 5.0c (first increment)
+
+Alembic establishes the existing prototype schema and adds revision-linked module audit events in the same transaction as module saves. Run `alembic upgrade head` before starting a persistent API; Compose does this automatically. `/api/modules/{name}/audit` exposes recent module changes. Audits identify changed record IDs and scalar preferences, not authenticated actors; initial saves are recorded relative to an empty stored snapshot. Existing module snapshots are retained; normalized domain tables and tenant-level constraints remain future work. Back up a persistent database before migration. Downgrades are intentionally disabled rather than silently deleting records. Local test initialization still uses SQLAlchemy metadata.
+
 ## Shared data integration · 5.0b
 
 Maintenance, resource and planning screens now use asynchronous confirmed writes: browser storage on Pages, revision-checked SQL module endpoints in API mode. Stale revisions produce a reload warning; failed writes do not replace local in-memory records. API mode does not import existing browser-local module data. This remains a localhost-only fictional prototype, with authentication, tenant isolation and normalized relational migrations still pending.
