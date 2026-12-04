@@ -1,0 +1,54 @@
+name: Actual local LLM inference
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'app/copilot.py'
+      - 'data_platform/**'
+      - '.github/workflows/llm-smoke.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inference:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - run: pip install -r requirements.txt -r data_platform/requirements.txt
+      - name: Publish real synthetic Delta snapshot
+        run: |
+          python -m app.seed --output /tmp/synthetic-orders.json
+          python -m data_platform.pipeline /tmp/synthetic-orders.json --output /tmp/lakehouse
+      - name: Start CPU-only model server
+        run: |
+          docker run -d --name ollama -p 127.0.0.1:11434:11434 ollama/ollama
+          curl --fail --retry 30 --retry-connrefused --retry-delay 2 http://127.0.0.1:11434/api/tags
+          docker exec ollama ollama pull qwen2.5:0.5b
+          docker exec ollama ollama list
+      - name: Generate actual model interpretation from MCP evidence
+        env:
+          PROPERTYOPS_GOLD_MANIFEST: /tmp/lakehouse/latest.json
+          PROPERTYOPS_OLLAMA_MODEL: qwen2.5:0.5b
+        run: |
+          python - <<'PY'
+          import asyncio, json
+          from app.copilot import interpret
+          from data_platform.client import query_gold
+          report = asyncio.run(query_gold("urgent"))
+          assert report["records"] == 1284
+          result = interpret(report)
+          assert result["mode"] == "local-llm", result
+          assert isinstance(result["answer"], str) and result["answer"].strip(), result
+          print(json.dumps({"report": report, "interpretation": result}, indent=2))
+          PY
+      - name: Model server diagnostics
+        if: failure()
+        run: docker logs ollama || true

@@ -1,0 +1,43 @@
+name: Verify published PropertyOps pages
+on:
+  workflow_run:
+    workflows: ["Deploy Python-generated demo"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  live:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright
+      - run: python -m playwright install --with-deps chromium
+      - name: Open public Pages and exercise Copilot
+        run: |
+          python - <<'PY'
+          from playwright.sync_api import sync_playwright, expect
+          base = "https://dgutensohn03.github.io/PropertyOps/"
+          with sync_playwright() as p:
+              browser = p.chromium.launch()
+              page = browser.new_page()
+              for path, title in [("", "PropertyOps"), ("copilot/", "PropertyOps Copilot"), ("data-platform/", "PropertyOps Data Platform"), ("case-study/", "PropertyOps")]:
+                  response = page.goto(base + path, wait_until="domcontentloaded")
+                  assert response and response.ok, path
+                  assert title in page.title(), (path, page.title())
+                  print("HTTP", response.status, base + path)
+              page.goto(base + "copilot/")
+              page.locator("#free-question").fill("Which properties need urgent attention?")
+              page.locator("#question-form button[type=submit]").click()
+              expect(page.locator("#status")).to_contain_text("Portfolio total:")
+              expect(page.locator("#results tr")).to_have_count(5)
+              page.goto(base + "data-platform/")
+              expect(page.locator("#platform-status")).to_contain_text("Static operational export")
+              expect(page.locator("#platform-metrics")).to_contain_text("1284")
+              browser.close()
+          PY
