@@ -143,6 +143,43 @@ def create_app(engine=None, auth_mode=None, token_verifier=None):
     def case_study():
         return FileResponse(STATIC / 'case-study.html')
 
+    @api.get('/data-platform/', include_in_schema=False)
+    def data_platform_page():
+        return FileResponse(STATIC / 'data-platform.html')
+
+    @api.get('/api/data-platform')
+    def data_platform_status():
+        from data_platform.serving import load_manifest
+        try:
+            data = load_manifest()
+        except (OSError, ValueError, KeyError, TypeError, AttributeError):
+            return {'available': False}
+        return {'available': True, 'validated_orders': data['validated_orders'],
+                'aggregate_rows': len(data['metrics']), 'published_at': data['published_at'],
+                'source_sha256': data['source_sha256'], 'grain': data['grain']}
+
+    @api.get('/copilot/', include_in_schema=False)
+    def copilot_page():
+        return FileResponse(STATIC / 'copilot.html')
+
+    @api.get('/api/copilot/{topic}')
+    async def copilot(topic: str, source: str = Query("operational", pattern="^(operational|gold)$")):
+        from app.copilot import evidence, interpret, QUESTIONS
+        from starlette.concurrency import run_in_threadpool
+        if topic not in QUESTIONS:
+            raise HTTPException(404, 'Unsupported question')
+        if source == "gold":
+            from data_platform.client import query_gold
+            try:
+                report = await query_gold(topic)
+            except Exception:
+                logging.getLogger(__name__).exception("Gold MCP query failed")
+                raise HTTPException(503, "Gold MCP source unavailable. Publish a snapshot and install MCP dependencies.") from None
+        else:
+            report = await run_in_threadpool(lambda: evidence(read_orders(engine), topic))
+        interpretation = await run_in_threadpool(interpret, report)
+        return {'report': report, **interpretation}
+
     @api.get('/api/properties')
     def properties():
         return sorted({row['property_id'] for row in read_orders(engine)})

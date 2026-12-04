@@ -24,6 +24,23 @@ def export(destination: Path = Path('_site')):
         copyfile(static / asset, destination / asset)
     (destination / 'case-study').mkdir(exist_ok=True)
     copyfile(static / 'case-study.html', destination / 'case-study' / 'index.html')
+    from app.copilot import evidence, QUESTIONS
+    copilot = destination / 'copilot'
+    copilot.mkdir(exist_ok=True)
+    page = (static / 'copilot.html').read_text(encoding='utf-8')
+    page = page.replace('/static/style.css', '../style.css').replace('/static/copilot.js', './copilot.js').replace('data-mode="api"', 'data-mode="static"')
+    (copilot / 'index.html').write_text(page, encoding='utf-8')
+    copyfile(static / 'copilot.js', copilot / 'copilot.js')
+    rows = transform(generate())
+    (copilot / 'evidence.json').write_text(json.dumps({topic: evidence(rows, topic) for topic in QUESTIONS}), encoding='utf-8')
+    copyfile(static / 'question-router.js', copilot / 'question-router.js')
+    page = (copilot / 'index.html').read_text(encoding='utf-8').replace('/static/question-router.js', './question-router.js')
+    (copilot / 'index.html').write_text(page, encoding='utf-8')
+    platform = destination / 'data-platform'
+    platform.mkdir(exist_ok=True)
+    page = (static / 'data-platform.html').read_text(encoding='utf-8').replace('/static/style.css', '../style.css').replace('/static/data-platform.js', './data-platform.js').replace('data-mode="api"', 'data-mode="static"')
+    (platform / 'index.html').write_text(page, encoding='utf-8')
+    copyfile(static / 'data-platform.js', platform / 'data-platform.js')
     (destination / '.nojekyll').touch()
 
 if __name__ == '__main__':
