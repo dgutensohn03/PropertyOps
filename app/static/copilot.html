@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PropertyOps Copilot</title><link rel="stylesheet" href="/static/style.css"><script defer src="/static/copilot.js"></script></head>
+<body data-mode="api"><main style="max-width:960px;margin:auto;padding:24px">
+<p><a href="../">← Back to PropertyOps</a></p><div class="page-heading"><div><p class="eyebrow">OPERATIONAL INTELLIGENCE</p><h1>PropertyOps Copilot</h1><p>Explore portfolio-wide maintenance priorities using synthetic work-order evidence.</p></div></div>
+<section class="panel"><h2>Ask an operational question</h2><p class="muted">Choose a supported question. The public demo uses computed analytics, not a language model. A local server can optionally add a model-generated explanation.</p>
+<form id="question-form"><div class="field"><label for="topic">Question</label><select id="topic"><option value="urgent">Which properties need urgent attention?</option><option value="cost">Which properties have the highest recorded costs?</option><option value="backlog">Where is the largest backlog?</option></select></div><button class="button primary" type="submit">Analyze portfolio</button></form></section>
+<section class="panel" aria-live="polite"><h2>Evidence and recommendation</h2><p id="status">Choose a question to begin.</p><p id="scope" class="muted"></p><div class="table-scroll"><table><thead><tr><th>Property</th><th>Metric value</th></tr></thead><tbody id="results"></tbody></table></div><p id="answer"></p></section>
+<section class="panel"><h2>How it works</h2><p>Work-order records are grouped by property and ranked using a defined metric. The evidence is displayed before any optional AI interpretation. No resident records are sent to a model. The Spark/Delta and MCP proof of concept is a separate experimental serving path; this page reads the operational snapshot.</p></section>
+</main></body></html>

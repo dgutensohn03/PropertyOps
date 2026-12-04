@@ -143,6 +143,19 @@ def create_app(engine=None, auth_mode=None, token_verifier=None):
     def case_study():
         return FileResponse(STATIC / 'case-study.html')
 
+    @api.get('/copilot/', include_in_schema=False)
+    def copilot_page():
+        return FileResponse(STATIC / 'copilot.html')
+
+    @api.get('/api/copilot/{topic}')
+    def copilot(topic: str):
+        from app.copilot import evidence, interpret
+        try:
+            report = evidence(read_orders(engine), topic)
+        except ValueError as exc:
+            raise HTTPException(404, 'Unsupported question') from exc
+        return {'report': report, **interpret(report)}
+
     @api.get('/api/properties')
     def properties():
         return sorted({row['property_id'] for row in read_orders(engine)})
