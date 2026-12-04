@@ -24,9 +24,9 @@ A Python-first, interactive property operations prototype combining maintenance 
 
 [Back to developer portfolio](https://dgutensohn03.github.io/dg-portfolio/)
 
-## Release 5.2 — product refinement
+## AI & Data Platform — verified integration
 
-Context-sensitive page actions, compact mobile filter disclosure, KPI-first overview hierarchy, sticky identifying table columns and a standalone engineering case study. Browser tests verify responsive navigation and the separate documentation experience.
+The local lakehouse extension adds PySpark, Delta Lake, validated Gold metrics and read-only MCP retrieval. [Integration checks passed](https://github.com/dgutensohn03/PropertyOps/actions/runs/47243076062) for the pipeline and MCP reconciliation. The public demo is deterministic and does not run an LLM.
 
 ## Application preview
 
@@ -40,6 +40,8 @@ Images are captured from the exported application by Chromium during the Pages b
 
 | Explore | What it demonstrates |
 | --- | --- |
+| [Copilot](https://dgutensohn03.github.io/PropertyOps/copilot/) | Ask about urgent work, maintenance costs or backlog; inspect ranked evidence |
+| [Data Platform](https://dgutensohn03.github.io/PropertyOps/data-platform/) | Explore dataset grain, lineage and pipeline design |
 | [Overview](https://dgutensohn03.github.io/PropertyOps/#overview) | KPIs, portfolio health, service trends and actionable drill-downs |
 | [Work orders](https://dgutensohn03.github.io/PropertyOps/#work-orders) | Create, assign and update requests; coordinate fictional resident access |
 | [Recommendations](https://dgutensohn03.github.io/PropertyOps/#intelligence) | Explainable, rule-based findings using selected records |
@@ -51,6 +53,8 @@ Images are captured from the exported application by Chromium during the Pages b
 The free demo requires no login. Edits persist in your browser, not a shared database. Use the reset option to restore fictional records. Simulated role selection is not a security feature.
 
 ## Engineering highlights
+
+- **Lakehouse and AI serving:** PySpark/Delta medallion pipeline, validated Gold snapshot, source hash, reconciliation and actual MCP stdio communication. Optional Ollama interpretation is separate and not yet runtime verified.
 
 - **Python data engineering:** deterministic generation of 1,284 fictional work orders, CSV/JSON ETL, Pydantic validation, UTC normalization and atomic imports.
 - **Business intelligence:** Pandas metrics, operational health score, rule-based recommendations, workload forecasts and property benchmarking.
@@ -138,6 +142,8 @@ Module snapshots cover maintenance, resources and planning. Pydantic validates n
 
 | Method | Endpoint | Responsibility |
 | --- | --- | --- |
+| GET | /api/copilot/{topic}?source=gold | Bounded evidence from published Gold via MCP; operational source also supported |
+| GET | /api/data-platform | Published snapshot metadata and validation status |
 | GET | /api/dashboard | Enriched dashboard contract |
 | GET | /api/properties | Property identifiers |
 | GET | /api/summary | Property-filtered reference metrics |
@@ -254,7 +260,7 @@ This is a fictional single-portfolio prototype, not production property-manageme
 
 Keep unauthenticated API mode local. Never enter real resident or employer information. Paid cloud services are optional and have not been provisioned.
 
-## Explore PropertyOps Copilot (feature branch)
+## Explore PropertyOps Copilot
 
 Open Copilot from the Intelligence navigation. Select urgent work orders, recorded costs, or backlog to see the five highest-ranked properties and portfolio totals. The static demo computes evidence at export time from fictional records; it does not use an LLM or reflect browser edits. The local FastAPI version reads the current work-order snapshot. To optionally enable local model interpretation, run Ollama on the same host, pull a model and set PROPERTYOPS_OLLAMA_MODEL to its installed name before starting the API. Model output is advisory; compare it with the evidence. No API key is required. This is a bounded question interface, not an unrestricted chatbot. The local Copilot now supports a Gold source through a real stdio MCP client. See [data platform setup](data_platform/README.md) to publish a snapshot, then select Published Gold via MCP in Copilot. The public Pages demo still uses the fixed operational export. Gold retrieval and optional LLM interpretation are separate: the model summarizes bounded tool evidence rather than choosing arbitrary tools.
 
@@ -264,3 +270,7 @@ Open Copilot from the Intelligence navigation. Select urgent work orders, record
 2. Review the ranked properties, portfolio total and source label. Optional local LLM interpretation is advisory.
 3. Open **Data Platform** to see the dataset status, pipeline explanation and catalog. Pages displays export record counts; it does not run Spark. The local status view reports validated Gold publication metadata when available, not live job history.
 4. For the full local demonstration follow [lakehouse setup](data_platform/README.md), select Gold via MCP and compare the returned metrics with the operational snapshot.
+
+### Verify optional local model inference
+
+With the local application stopped, install Ollama, start its service and pull a supported local model (for example `llama3.2:3b`). Set `PROPERTYOPS_OLLAMA_MODEL=llama3.2:3b` before starting FastAPI. Publish a synthetic Gold snapshot using the [lakehouse setup](data_platform/README.md). Run `curl 'http://127.0.0.1:8000/api/copilot/urgent?source=gold'` and verify `mode` is `local-llm`, the answer is nonempty, and the report matches the displayed evidence. If the mode is `analytics`, inference has not succeeded. Model interpretation is advisory, not independently certified. Actual inference is not yet verified by the published CI runs.
