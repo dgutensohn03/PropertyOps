@@ -257,3 +257,10 @@ Keep unauthenticated API mode local. Never enter real resident or employer infor
 ## Explore PropertyOps Copilot (feature branch)
 
 Open Copilot from the Intelligence navigation. Select urgent work orders, recorded costs, or backlog to see the five highest-ranked properties and portfolio totals. The static demo computes evidence at export time from fictional records; it does not use an LLM or reflect browser edits. The local FastAPI version reads the current work-order snapshot. To optionally enable local model interpretation, run Ollama on the same host, pull a model and set PROPERTYOPS_OLLAMA_MODEL to its installed name before starting the API. Model output is advisory; compare it with the evidence. No API key is required. This is a bounded question interface, not an unrestricted chatbot. The local Copilot now supports a Gold source through a real stdio MCP client. See [data platform setup](data_platform/README.md) to publish a snapshot, then select Published Gold via MCP in Copilot. The public Pages demo still uses the fixed operational export. Gold retrieval and optional LLM interpretation are separate: the model summarizes bounded tool evidence rather than choosing arbitrary tools.
+
+### Guided demo: from question to evidence
+
+1. Open **Copilot** in Intelligence. Type “Which properties need urgent attention?” or select a preset. The bounded rule-based router supports three portfolio-wide metrics; it declines unsupported scope. It is not an unrestricted chatbot.
+2. Review the ranked properties, portfolio total and source label. Optional local LLM interpretation is advisory.
+3. Open **Data Platform** to see the dataset status, pipeline explanation and catalog. Pages displays export record counts; it does not run Spark. The local status view reports validated Gold publication metadata when available, not live job history.
+4. For the full local demonstration follow [lakehouse setup](data_platform/README.md), select Gold via MCP and compare the returned metrics with the operational snapshot.
