@@ -148,13 +148,22 @@ def create_app(engine=None, auth_mode=None, token_verifier=None):
         return FileResponse(STATIC / 'copilot.html')
 
     @api.get('/api/copilot/{topic}')
-    def copilot(topic: str):
-        from app.copilot import evidence, interpret
-        try:
-            report = evidence(read_orders(engine), topic)
-        except ValueError as exc:
-            raise HTTPException(404, 'Unsupported question') from exc
-        return {'report': report, **interpret(report)}
+    async def copilot(topic: str, source: str = Query("operational", pattern="^(operational|gold)$")):
+        from app.copilot import evidence, interpret, QUESTIONS
+        from starlette.concurrency import run_in_threadpool
+        if topic not in QUESTIONS:
+            raise HTTPException(404, 'Unsupported question')
+        if source == "gold":
+            from data_platform.client import query_gold
+            try:
+                report = await query_gold(topic)
+            except Exception:
+                logging.getLogger(__name__).exception("Gold MCP query failed")
+                raise HTTPException(503, "Gold MCP source unavailable. Publish a snapshot and install MCP dependencies.") from None
+        else:
+            report = await run_in_threadpool(lambda: evidence(read_orders(engine), topic))
+        interpretation = await run_in_threadpool(interpret, report)
+        return {'report': report, **interpretation}
 
     @api.get('/api/properties')
     def properties():

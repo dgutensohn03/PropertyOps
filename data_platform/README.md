@@ -29,3 +29,7 @@ The MCP server uses stdio; configure your MCP client to launch the last command 
 ## Limitations and next steps
 
 This is a local portfolio prototype, not a production-certified data product. No actual Databricks workspace, Unity Catalog, orchestration, property dimension foreign keys, multi-tenant authorization, alerting, or ML feature store is implemented. Gold is demo-validated, not independently certified. Next: integration tests in CI, explicit property dimension and referential checks, immutable run staging, governed cloud deployment, authenticated API and dashboard integration.
+
+## End-to-end Copilot walkthrough
+
+After publishing the sample snapshot, start the existing PropertyOps FastAPI app from the same repository root (set PROPERTYOPS_GOLD_MANIFEST to an absolute path if using a nondefault output). Open /copilot/ and choose Published Gold via MCP, then select a question. The server starts the MCP process over stdio and calls rank_properties, which validates and ranks the published Gold manifest. The interface displays the publication timestamp and source hash prefix. If unavailable, it returns an explicit error rather than silently switching sources. Optionally set PROPERTYOPS_OLLAMA_MODEL to a locally installed model for an advisory interpretation. The public static demo does not run Spark, MCP or Ollama. CI includes a real MCP protocol round trip and a Spark/Delta-to-MCP reconciliation against the operational calculation; verify workflow status before claiming these tests passed.
